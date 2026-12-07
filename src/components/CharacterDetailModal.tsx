@@ -35,6 +35,7 @@ interface CharacterDetailModalProps {
   onPlayVoice: (src?: string) => void;
   onStopVoice: () => void;
   playingVoiceSrc: string | null;
+  loadingVoiceSrc?: string | null;
   onTriggerTimeStop: (mode: TimeStopMode) => void;
   onOraHit: (burst: OraBurst, nextCombo: number) => void;
   oraCombo: number;
@@ -66,6 +67,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   onPlayVoice,
   onStopVoice,
   playingVoiceSrc,
+  loadingVoiceSrc,
   onTriggerTimeStop,
   onOraHit,
   oraCombo,
@@ -161,12 +163,18 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
 
   const runEgg = (egg?: EasterEggType, voiceSrc?: string) => {
     if (!egg) return;
-    if (voiceSrc) onPlayVoice(voiceSrc);
     if (egg === 'dio_timestop') {
+      onStopVoice();
       onTriggerTimeStop('dio');
-    } else if (egg === 'jotaro_timestop') {
+      return;
+    }
+    if (egg === 'jotaro_timestop') {
+      onStopVoice();
       onTriggerTimeStop('jotaro');
-    } else if (egg === 'jotaro_ora') {
+      return;
+    }
+    if (voiceSrc) onPlayVoice(voiceSrc);
+    if (egg === 'jotaro_ora') {
       fireOraAt();
     } else if (egg === 'old_joseph_hermit') {
       onToggleHermit();
@@ -610,11 +618,17 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                         className={`inline-flex items-center gap-1 border-2 border-black px-2.5 py-0.5 text-[11px] font-black shadow-[2px_2px_0_#000] transition-colors ${
                           playingVoiceSrc === activeQuote.voiceSrc
                             ? 'bg-[#FF1F7A] text-white'
+                            : loadingVoiceSrc === activeQuote.voiceSrc
+                            ? 'bg-amber-200 text-black'
                             : 'bg-[#00F59B] text-black hover:bg-white'
                         }`}
                       >
                         <Volume2 className="h-3.5 w-3.5" />
-                        {playingVoiceSrc === activeQuote.voiceSrc ? '播放中…点击停止' : '播放对应原声'}
+                        {loadingVoiceSrc === activeQuote.voiceSrc
+                          ? '缓冲中…'
+                          : playingVoiceSrc === activeQuote.voiceSrc
+                          ? '播放中…点击停止'
+                          : '播放对应原声'}
                       </button>
                     ) : (
                       <span className="border border-black/40 bg-black/10 px-2 py-0.5 text-[10px] font-bold text-[#5E0A35]">

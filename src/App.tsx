@@ -3,6 +3,12 @@ import { AnimatePresence } from 'framer-motion';
 import { Clock, Dices, Lock, Palette, Search, Sparkles, Volume2, VolumeX, Zap } from 'lucide-react';
 import { jojoSound } from './utils/jojoSoundEngine';
 import {
+  getImmediateCachedUrl,
+  preloadAudioUrl,
+  preloadAudioUrls,
+  preloadCharacterAudio,
+} from './utils/audioCache';
+import {
   CHARACTERS,
   PART_META,
   type Camp,
@@ -47,9 +53,24 @@ export default function App() {
   const [spinningChar, setSpinningChar] = useState<CharacterEntry | null>(null);
   const [selectedChar, setSelectedChar] = useState<CharacterEntry | null>(null);
 
-  // Audio player ref & live playing state for original Japanese anime voice lines
+  // Audio player ref & live playing/loading state for zero-latency original Japanese voice lines
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playReqSeqRef = useRef(0);
   const [playingVoiceSrc, setPlayingVoiceSrc] = useState<string | null>(null);
+  const [loadingVoiceSrc, setLoadingVoiceSrc] = useState<string | null>(null);
+
+  // Warm core high-frequency Time Stop & ORA SFX into RAM on first page idle -> 0ms online latency!
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      preloadAudioUrls([
+        './voices/timestop_dio_enter.mp3',
+        './voices/timestop_jotaro_enter.mp3',
+        './voices/jotaro_q2_ora.mp3',
+        './voices/dio_q1_zawarudo.mp3',
+      ]);
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, []);
 
   // All 19+ Easter Egg States
   const [timeStopMode, setTimeStopMode] = useState<TimeStopMode>(null);
@@ -92,17 +113,20 @@ export default function App() {
   }, [unlockedCharacters]);
 
   const openCharacterDirect = useCallback((char: CharacterEntry) => {
+    preloadCharacterAudio(char);
     setSelectedChar(char);
     window.history.replaceState(null, '', `#/char/${char.id}`);
   }, []);
 
   const stopVoice = useCallback(() => {
+    playReqSeqRef.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       audioRef.current = null;
     }
     setPlayingVoiceSrc(null);
+    setLoadingVoiceSrc(null);
   }, []);
 
   const closeCharacterModal = useCallback(() => {
@@ -119,20 +143,39 @@ export default function App() {
         stopVoice();
         return;
       }
-      try {
-        if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current.currentTime = 0;
+      const seq = ++playReqSeqRef.current;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
+
+      const startPlayback = (playableUrl: string) => {
+        if (seq !== playReqSeqRef.current) return;
+        setLoadingVoiceSrc(null);
+        try {
+          const audio = new Audio(playableUrl);
+          audio.volume = 0.9;
+          audioRef.current = audio;
+          setPlayingVoiceSrc(src);
+          audio.onended = () => setPlayingVoiceSrc((cur) => (cur === src ? null : cur));
+          audio.onerror = () => setPlayingVoiceSrc((cur) => (cur === src ? null : cur));
+          void audio.play().catch(() => setPlayingVoiceSrc(null));
+        } catch {
+          setPlayingVoiceSrc(null);
         }
-        const audio = new Audio(src);
-        audio.volume = 0.88;
-        audioRef.current = audio;
-        setPlayingVoiceSrc(src);
-        audio.onended = () => setPlayingVoiceSrc((cur) => (cur === src ? null : cur));
-        audio.onerror = () => setPlayingVoiceSrc((cur) => (cur === src ? null : cur));
-        void audio.play().catch(() => setPlayingVoiceSrc(null));
-      } catch {
+      };
+
+      const cached = getImmediateCachedUrl(src);
+      if (cached) {
+        startPlayback(cached);
+      } else {
         setPlayingVoiceSrc(null);
+        setLoadingVoiceSrc(src);
+        void preloadAudioUrl(src).then((url) => {
+          if (url) startPlayback(url);
+          else if (seq === playReqSeqRef.current) setLoadingVoiceSrc(null);
+        });
       }
     },
     [muted, stopVoice]
@@ -179,6 +222,7 @@ export default function App() {
     if (unlockedCharacters.length === 0) return;
     const pool = unlockedCharacters.filter((c) => c.id !== selectedChar?.id);
     const pick = pool[Math.floor(Math.random() * pool.length)] ?? unlockedCharacters[0];
+    preloadCharacterAudio(pick);
     setSelectedChar(null);
     setSpinningChar(pick);
     const firstVoice = pick.quotes.find((q) => q.voiceSrc)?.voiceSrc;
@@ -449,7 +493,10 @@ export default function App() {
                   <CharacterCard
                     key={char.id}
                     character={char}
-                    onSelect={(c) => setSpinningChar(c)}
+                    onSelect={(c) => {
+                      preloadCharacterAudio(c);
+                      setSpinningChar(c);
+                    }}
                   />
                 ) : (
                   <SealedTarotCard key={char.id} character={char} />
@@ -494,6 +541,7 @@ export default function App() {
               onPlayVoice={playVoice}
               onStopVoice={stopVoice}
               playingVoiceSrc={playingVoiceSrc}
+              loadingVoiceSrc={loadingVoiceSrc}
               onTriggerTimeStop={(mode) => setTimeStopMode(mode)}
               onOraHit={handleOraHit}
               oraCombo={oraCombo}

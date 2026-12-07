@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { getImmediateCachedUrl, preloadAudioUrl } from '../../utils/audioCache';
 
 export type TimeStopMode = 'dio' | 'jotaro' | null;
 
@@ -30,9 +31,10 @@ const JOTARO_5S_LINES = [
 ];
 
 /**
- * 100% Bug-Free, Ref-Stabilized Time Stop Engine with REAL ORIGINAL ANIME SFX!
- * - Fixes infinite Time Stop bug completely: effect depends ONLY on [mode], never re-triggering on parent re-renders!
- * - Plays authentic David Production anime Time Stop bass-drop, Road Roller crash, and Time Resume audio clips!
+ * Pure Original-Anime Time Stop Engine (0ms Cached Playback + Zero Trailing Audio!)
+ * - Plays ONLY the iconic entry shout + original anime Time Stop bass-drop SFX once on trigger
+ * - Completely silent during the remaining frozen countdown and resume (authentic stopped-time atmosphere!)
+ * - Ref-stabilized [mode]-only useEffect: guaranteed NEVER to infinite-loop!
  */
 export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
   mode,
@@ -65,35 +67,43 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
     }
   };
 
-  const playClip = (src: string) => {
-    stopActiveAudio();
-    if (mutedRef.current) return;
-    try {
-      const a = new Audio(src);
-      a.volume = 0.92;
-      activeAudioRef.current = a;
-      void a.play().catch(() => {});
-    } catch {
-      // ignore autoplay blocks
-    }
-  };
-
   useEffect(() => {
     const cls = mode === 'dio' ? 'time-stopped-dio' : mode === 'jotaro' ? 'time-stopped-jotaro' : '';
     document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
     stopActiveAudio();
     if (!mode) return;
 
+    let cancelled = false;
     const totalSecs = mode === 'dio' ? DIO_9S_LINES.length : JOTARO_5S_LINES.length;
     setPhase('shockwave');
     setSecIdx(0);
 
-    // 1. REAL ORIGINAL ANIME TIME-STOP SFX + VOICE (Za Warudo / Star Platinum: The World!)
-    playClip(mode === 'dio' ? './voices/timestop_dio_enter.mp3' : './voices/timestop_jotaro_enter.mp3');
+    // Play ONLY the pure entry Time Stop shout + original anime Time Stop SFX (zero subsequent sounds!)
+    const entrySrc = mode === 'dio' ? './voices/timestop_dio_enter.mp3' : './voices/timestop_jotaro_enter.mp3';
+    if (!mutedRef.current) {
+      const immediate = getImmediateCachedUrl(entrySrc);
+      const fireAudio = (url: string) => {
+        if (cancelled || mutedRef.current) return;
+        try {
+          const a = new Audio(url);
+          a.volume = 0.94;
+          activeAudioRef.current = a;
+          void a.play().catch(() => {});
+        } catch {
+          // ignore autoplay error
+        }
+      };
+      if (immediate) {
+        fireAudio(immediate);
+      } else {
+        void preloadAudioUrl(entrySrc).then((url) => {
+          if (url) fireAudio(url);
+        });
+      }
+    }
 
     const timers: number[] = [];
 
-    // Enter frozen phase right as the anime bass-drop locks in
     timers.push(
       window.setTimeout(() => {
         if (cls) document.documentElement.classList.add(cls);
@@ -102,37 +112,33 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
       }, 480)
     );
 
-    // Count exact seconds: DIO 1..9s (Road Roller at 7s!), Jotaro 1..5s!
+    // Pure silent countdown: DIO 1..9s, Jotaro 1..5s (NO extra sounds!)
     for (let i = 1; i < totalSecs; i++) {
       timers.push(
         window.setTimeout(() => {
           setSecIdx(i);
-          if (mode === 'dio' && i === 6) {
-            // 7th second: REAL ANIME "七秒経過…ロードローラーだッ！" + SLAM!
-            playClip('./voices/timestop_dio_roadroller.mp3');
-          }
         }, 480 + i * 1000)
       );
     }
 
-    // Resume phase: REAL ORIGINAL ANIME "時は動き出す / 時は動き始めた" + REVERSE SNAP SFX!
+    // Visual resume burst (NO extra audio!)
     timers.push(
       window.setTimeout(() => {
         setPhase('resume');
         document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
-        playClip(mode === 'dio' ? './voices/timestop_dio_resume.mp3' : './voices/timestop_jotaro_resume.mp3');
       }, 480 + totalSecs * 1000)
     );
 
-    // Auto-close cleanly after resume burst — GUARANTEED NEVER TO INFINITE-LOOP!
+    // Clean auto-exit
     timers.push(
       window.setTimeout(() => {
         document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
         onFinishRef.current();
-      }, 480 + totalSecs * 1000 + 1850)
+      }, 480 + totalSecs * 1000 + 1500)
     );
 
     return () => {
+      cancelled = true;
       timers.forEach((id) => window.clearTimeout(id));
       stopActiveAudio();
       document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
@@ -214,8 +220,8 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
               style={{ backgroundColor: accent }}
             >
               {isDio
-                ? 'DIO · THE WORLD · 巅峰 9 秒时停（原剧音效）'
-                : 'JOTARO · STAR PLATINUM: THE WORLD · 5 秒时停（原剧音效）'}
+                ? 'DIO · THE WORLD · 巅峰 9 秒时停'
+                : 'JOTARO · STAR PLATINUM: THE WORLD · 5 秒时停'}
             </div>
 
             <div className="araki-title text-3xl sm:text-6xl italic text-white">
@@ -228,7 +234,7 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
               {currentLine.jp}
             </div>
 
-            {/* DIO 7th-Second ROAD ROLLER DA Anime Still Impact! */}
+            {/* DIO 7th-Second ROAD ROLLER DA Visual Impact (Silent!) */}
             {isDio && secIdx >= 6 && (
               <div className="mt-4 w-72 sm:w-96 overflow-hidden border-4 border-black bg-[#FFD23F] p-1.5 shadow-[8px_8px_0_#000]">
                 <img
@@ -267,7 +273,7 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
         </>
       )}
 
-      {/* Resume Burst Phase */}
+      {/* Resume Burst Phase (Pure Visual, Silent!) */}
       {phase === 'resume' && (
         <div className="relative z-10 flex flex-col items-center justify-center px-4 text-center">
           <div
@@ -290,12 +296,11 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
         </div>
       )}
 
-      {/* Safe Escape Button */}
+      {/* Safe Escape Button (Silent!) */}
       <button
         type="button"
         onClick={() => {
           stopActiveAudio();
-          playClip(isDio ? './voices/timestop_dio_resume.mp3' : './voices/timestop_jotaro_resume.mp3');
           document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
           onFinishRef.current();
         }}

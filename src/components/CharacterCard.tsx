@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Film, Volume2, Zap } from 'lucide-react';
 import type { CharacterEntry } from '../data/characters';
 import { getSvgMarkup } from '../data/svgRegistry';
+import { preloadCharacterAudio } from '../utils/audioCache';
 
 interface CharacterCardProps {
   character: CharacterEntry;
@@ -36,7 +37,11 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onSelec
     <button
       type="button"
       onClick={() => onSelect(character)}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => {
+        setHovered(true);
+        preloadCharacterAudio(character);
+      }}
+      onTouchStart={() => preloadCharacterAudio(character)}
       onMouseLeave={() => setHovered(false)}
       className="group manga-box relative flex aspect-[2/3.18] w-full flex-col overflow-hidden bg-[#FFFDF5] p-1.5 sm:p-2.5 text-left text-[#12091F] transition-all duration-200 hover:-translate-x-1 hover:-translate-y-2 hover:rotate-[-1deg] hover:shadow-[10px_10px_0_#000] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FF1F7A]"
     >
