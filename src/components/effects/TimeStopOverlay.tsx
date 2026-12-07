@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { getImmediateCachedUrl, preloadAudioUrl } from '../../utils/audioCache';
+import { jojoSound } from '../../utils/jojoSoundEngine';
 
 export type TimeStopMode = 'dio' | 'jotaro' | null;
 
@@ -31,9 +32,10 @@ const JOTARO_5S_LINES = [
 ];
 
 /**
- * Pure Original-Anime Time Stop Engine (0ms Cached Playback + Zero Trailing Audio!)
- * - Plays ONLY the iconic entry shout + original anime Time Stop bass-drop SFX once on trigger
- * - Completely silent during the remaining frozen countdown and resume (authentic stopped-time atmosphere!)
+ * Pure Original-Anime Time Stop Engine (0ms Cached Playback + Clock Ticks + DIO MUDA!)
+ * - Entry (t=0): Plays razor-clean original shout + full thunderous anime Time Stop bass-drop SFX
+ * - Frozen countdown (1..9s DIO / 1..5s Jotaro): Crisp mechanical second-hand TICK-TOCK + animated clock second hand
+ * - DIO Resume: Plays pure DIO "無駄無駄無駄ァッ！" (Jotaro resume stays clean & silent)
  * - Ref-stabilized [mode]-only useEffect: guaranteed NEVER to infinite-loop!
  */
 export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
@@ -78,63 +80,80 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
     setPhase('shockwave');
     setSecIdx(0);
 
-    // Play ONLY the pure entry Time Stop shout + original anime Time Stop SFX (zero subsequent sounds!)
-    const entrySrc = mode === 'dio' ? './voices/timestop_dio_enter.mp3' : './voices/timestop_jotaro_enter.mp3';
-    if (!mutedRef.current) {
-      const immediate = getImmediateCachedUrl(entrySrc);
-      const fireAudio = (url: string) => {
+    const playCachedClip = (src: string, volume = 0.96) => {
+      if (cancelled || mutedRef.current) return;
+      const fire = (url: string) => {
         if (cancelled || mutedRef.current) return;
         try {
+          stopActiveAudio();
           const a = new Audio(url);
-          a.volume = 0.94;
+          a.volume = volume;
           activeAudioRef.current = a;
           void a.play().catch(() => {});
         } catch {
           // ignore autoplay error
         }
       };
+      const immediate = getImmediateCachedUrl(src);
       if (immediate) {
-        fireAudio(immediate);
+        fire(immediate);
       } else {
-        void preloadAudioUrl(entrySrc).then((url) => {
-          if (url) fireAudio(url);
+        void preloadAudioUrl(src).then((url) => {
+          if (url) fire(url);
         });
       }
+    };
+
+    // 1. Entry shout + FULL thunderous original anime Time Stop bass-drop SFX (0ms cached!)
+    const entrySrc = mode === 'dio' ? './voices/timestop_dio_enter.mp3' : './voices/timestop_jotaro_enter.mp3';
+    playCachedClip(entrySrc, 0.96);
+
+    // Pre-warm DIO MUDA clip immediately if not already cached
+    if (mode === 'dio') {
+      void preloadAudioUrl('./voices/timestop_dio_muda.mp3');
     }
 
     const timers: number[] = [];
 
+    // 2. Enter frozen countdown (Second 1 + crisp clock second-hand TICK!)
     timers.push(
       window.setTimeout(() => {
         if (cls) document.documentElement.classList.add(cls);
         setPhase('frozen');
         setSecIdx(0);
+        if (!mutedRef.current) jojoSound.playTimeStopTick(1, mode);
       }, 480)
     );
 
-    // Pure silent countdown: DIO 1..9s, Jotaro 1..5s (NO extra sounds!)
+    // 3. Per-second countdown ticks (2..9s DIO / 2..5s Jotaro) with mechanical second-hand TICK-TOCK
     for (let i = 1; i < totalSecs; i++) {
       timers.push(
         window.setTimeout(() => {
           setSecIdx(i);
+          if (!mutedRef.current) jojoSound.playTimeStopTick(i + 1, mode);
         }, 480 + i * 1000)
       );
     }
 
-    // Visual resume burst (NO extra audio!)
+    // 4. Resume burst — keep DIO's iconic "木大木大木大！"; Jotaro stays clean & silent!
+    const resumeDurationMs = mode === 'dio' ? 2550 : 1500;
     timers.push(
       window.setTimeout(() => {
         setPhase('resume');
         document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
+        if (mode === 'dio') {
+          playCachedClip('./voices/timestop_dio_muda.mp3', 0.95);
+        }
       }, 480 + totalSecs * 1000)
     );
 
-    // Clean auto-exit
+    // 5. Clean guaranteed auto-exit
     timers.push(
       window.setTimeout(() => {
         document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
+        stopActiveAudio();
         onFinishRef.current();
-      }, 480 + totalSecs * 1000 + 1500)
+      }, 480 + totalSecs * 1000 + resumeDurationMs)
     );
 
     return () => {
@@ -184,13 +203,31 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
         <>
           <div className="pointer-events-none absolute inset-0 bg-black/42 backdrop-blur-[1px]" />
 
-          {/* Giant Stopped Roman Numeral Clockface */}
+          {/* Giant Roman Numeral Clockface with Live-Ticking Mechanical Second Hand */}
           <svg
             viewBox="0 0 420 420"
-            className="pointer-events-none absolute h-[74vh] w-[74vh] max-h-[600px] max-w-[600px] opacity-40"
+            className="pointer-events-none absolute h-[74vh] w-[74vh] max-h-[600px] max-w-[600px] opacity-45"
           >
             <circle cx="210" cy="210" r="192" fill="none" stroke={accent} strokeWidth="6" />
             <circle cx="210" cy="210" r="168" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="8 6" />
+            {Array.from({ length: 60 }).map((_, idx) => {
+              const ang = (idx / 60) * Math.PI * 2 - Math.PI / 2;
+              const isMajor = idx % 5 === 0;
+              const r1 = isMajor ? 174 : 181;
+              const r2 = 188;
+              return (
+                <line
+                  key={idx}
+                  x1={210 + Math.cos(ang) * r1}
+                  y1={210 + Math.sin(ang) * r1}
+                  x2={210 + Math.cos(ang) * r2}
+                  y2={210 + Math.sin(ang) * r2}
+                  stroke={isMajor ? accent : '#FFFFFF'}
+                  strokeWidth={isMajor ? 3 : 1.2}
+                  opacity={isMajor ? 0.9 : 0.45}
+                />
+              );
+            })}
             {['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].map((num, i) => {
               const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
               return (
@@ -209,8 +246,20 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
                 </text>
               );
             })}
-            <line x1="210" y1="210" x2="210" y2="88" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
-            <line x1="210" y1="210" x2="298" y2="256" stroke={accent} strokeWidth="6" strokeLinecap="round" />
+            {/* Frozen Hour & Minute Hands */}
+            <line x1="210" y1="210" x2="210" y2="96" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" />
+            <line x1="210" y1="210" x2="294" y2="254" stroke={accent} strokeWidth="6" strokeLinecap="round" />
+            {/* Live Mechanical Ticking Second Hand (steps 6 deg per second in sync with TICK-TOCK SFX!) */}
+            <g
+              style={{
+                transform: `rotate(${(secIdx + 1) * 6}deg)`,
+                transformOrigin: '210px 210px',
+                transition: 'transform 140ms cubic-bezier(0.22, 1.45, 0.36, 1)',
+              }}
+            >
+              <line x1="210" y1="242" x2="210" y2="54" stroke={secondary} strokeWidth="3.5" strokeLinecap="round" />
+              <circle cx="210" cy="64" r="5" fill={secondary} />
+            </g>
             <circle cx="210" cy="210" r="10" fill={accent} stroke="#000" strokeWidth="3" />
           </svg>
 

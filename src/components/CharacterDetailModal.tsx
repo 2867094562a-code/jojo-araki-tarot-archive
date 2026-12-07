@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -10,6 +11,7 @@ import {
   Maximize2,
   Palette,
   RotateCcw,
+  Share2,
   Sparkles,
   Swords,
   Volume2,
@@ -94,6 +96,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   const [reroCount, setReroCount] = useState(0);
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [lightboxStill, setLightboxStill] = useState<AnimeStill | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const holdTimerRef = useRef<number | null>(null);
   const prevCharIdRef = useRef<string>(character.id);
 
@@ -281,8 +284,8 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
           oraShaking ? 'animate-ora-shake' : ''
         }`}
       >
-        {/* Top Sunlit Exhibition Spread Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-black bg-[#160B2A] px-3 py-2 text-white sm:px-6 sm:py-2.5">
+        {/* Top Sunlit Exhibition Spread Header (Pinned on Desktop & Mobile) */}
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-4 border-black bg-[#160B2A] px-3 py-2 text-white sm:px-6 sm:py-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="border-2 border-black bg-[#FFD23F] px-2.5 py-0.5 font-serif text-xs font-black tracking-widest text-black shadow-[2px_2px_0_#000]">
               {character.tarotNumeral} · {character.tarotName}
@@ -298,11 +301,29 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}${window.location.pathname}#/char/${character.id}`;
+                if (navigator.clipboard?.writeText) {
+                  void navigator.clipboard.writeText(url).catch(() => {});
+                }
+                setCopiedLink(true);
+                window.setTimeout(() => setCopiedLink(false), 1800);
+              }}
+              title="复制此角色直达链接"
+              className={`manga-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-black ${
+                copiedLink ? 'bg-[#00F59B] text-black' : 'bg-[#FFFDF6] text-black'
+              }`}
+            >
+              {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{copiedLink ? '已复制链接!' : '分享'}</span>
+            </button>
             <button
               type="button"
               onClick={() => setLocalShift((v) => !v)}
-              className={`manga-btn inline-flex items-center gap-1.5 px-3 py-1 text-xs font-black ${
+              className={`manga-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-xs font-black ${
                 localShift ? 'bg-[#00F59B] text-black' : 'bg-[#FFD23F] text-black'
               }`}
             >

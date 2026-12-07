@@ -40,6 +40,21 @@ class JojoSoundEngine {
     }
   }
 
+  /** Eagerly unlock Web Audio API on first user tap/click (critical for iOS Safari / mobile browsers) */
+  public unlock() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume();
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   /** Iconic JOJO Time-Stop Pitch-Down Sub-Bass BWWWOOOMMM! */
   public playTimeStopEnter(mode: 'dio' | 'jotaro') {
     const ctx = this.getCtx();
@@ -93,25 +108,62 @@ class JojoSoundEngine {
     shim.stop(now + 0.95);
   }
 
-  /** Eerie hollow stopped-time clock tick (fired every 1 second during Time Stop!) */
+  /** Crisp mechanical pocket-watch / Cairo clocktower second-hand TICK-TOCK (every 1s during Time Stop!) */
   public playTimeStopTick(sec: number, mode: 'dio' | 'jotaro') {
     const ctx = this.getCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    const base = mode === 'dio' ? (sec % 2 === 0 ? 740 : 980) : (sec % 2 === 0 ? 1040 : 1320);
-    osc.frequency.setValueAtTime(base, now);
-    osc.frequency.exponentialRampToValueAtTime(base * 0.55, now + 0.11);
+    const isTick = sec % 2 === 1;
+    const total = mode === 'dio' ? 9 : 5;
+    const isUrgent = sec >= total - 1;
 
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    // 1. Crisp metallic escapement gear click (short bandpass noise transient)
+    const clickLen = Math.floor(ctx.sampleRate * 0.028);
+    const buf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < clickLen; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.0045));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(isTick ? 3400 : 2650, now);
+    bp.Q.value = 2.6;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(isUrgent ? 0.58 : 0.46, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.16);
+    // 2. Brass/wood watch-body resonant ping (alternating TICK / TOCK pitch)
+    const body = ctx.createOscillator();
+    const bg = ctx.createGain();
+    body.type = 'triangle';
+    const baseFreq = mode === 'dio' ? (isTick ? 1180 : 910) : (isTick ? 1360 : 1060);
+    body.frequency.setValueAtTime(baseFreq, now);
+    body.frequency.exponentialRampToValueAtTime(baseFreq * 0.68, now + 0.055);
+    bg.gain.setValueAtTime(isUrgent ? 0.24 : 0.18, now);
+    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    body.connect(bg);
+    bg.connect(ctx.destination);
+    body.start(now);
+    body.stop(now + 0.065);
+
+    // 3. Heavy stopped-world pendulum low thump (gives cinematic clocktower weight)
+    const thump = ctx.createOscillator();
+    const tg = ctx.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(isTick ? 165 : 138, now);
+    thump.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+    tg.gain.setValueAtTime(isUrgent ? 0.28 : 0.2, now);
+    tg.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+    thump.connect(tg);
+    tg.connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.1);
   }
 
   /** Heavy metallic impact slam for DIO 7th-second ROAD ROLLER DA! */

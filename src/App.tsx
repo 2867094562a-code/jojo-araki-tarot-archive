@@ -59,17 +59,29 @@ export default function App() {
   const [playingVoiceSrc, setPlayingVoiceSrc] = useState<string | null>(null);
   const [loadingVoiceSrc, setLoadingVoiceSrc] = useState<string | null>(null);
 
-  // Warm core high-frequency Time Stop & ORA SFX into RAM on first page idle -> 0ms online latency!
+  // Warm core high-frequency Time Stop, MUDA & ORA SFX into RAM on first page idle -> 0ms online latency!
   useEffect(() => {
     const id = window.setTimeout(() => {
       preloadAudioUrls([
         './voices/timestop_dio_enter.mp3',
         './voices/timestop_jotaro_enter.mp3',
+        './voices/timestop_dio_muda.mp3',
         './voices/jotaro_q2_ora.mp3',
         './voices/dio_q1_zawarudo.mp3',
       ]);
     }, 350);
     return () => window.clearTimeout(id);
+  }, []);
+
+  // Unlock Web Audio API on first user tap/key so iOS Safari & desktop browsers play clock ticks & SFX instantly
+  useEffect(() => {
+    const unlockOnce = () => jojoSound.unlock();
+    window.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+    window.addEventListener('keydown', unlockOnce, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
   }, []);
 
   // All 19+ Easter Egg States
