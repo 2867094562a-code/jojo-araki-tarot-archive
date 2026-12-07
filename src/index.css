@@ -1,0 +1,373 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   V2 BRIGHT ARAKI EXHIBITION DAYLIGHT PALETTE (DEFAULT) + 3 SHIFT THEMES
+   ========================================================================== */
+:root,
+.palette-daylight {
+  --surface-bg: #faf3e0;
+  --surface-header: #fff9ea;
+  --surface-panel: #fffdf6;
+  --surface-sub: #f4ead0;
+  --ink-primary: #12091f;
+  --ink-muted: #4b3963;
+  --araki-gold: #f5b700;
+  --araki-magenta: #ff1f7a;
+  --araki-emerald: #00c882;
+  --araki-cobalt: #2541ff;
+  --dot-a: rgba(255, 31, 122, 0.14);
+  --dot-b: rgba(37, 65, 255, 0.12);
+}
+
+.palette-classic {
+  --surface-bg: #150a28;
+  --surface-header: #1d0e38;
+  --surface-panel: #251347;
+  --surface-sub: #170b2d;
+  --ink-primary: #faf5ff;
+  --ink-muted: #d2c1eb;
+  --araki-gold: #ffd23f;
+  --araki-magenta: #ff1f8f;
+  --araki-emerald: #00f59b;
+  --araki-cobalt: #38e8ff;
+  --dot-a: rgba(255, 210, 63, 0.16);
+  --dot-b: rgba(255, 31, 143, 0.14);
+}
+
+.palette-bizarre {
+  --surface-bg: #e7fff4;
+  --surface-header: #f4fffa;
+  --surface-panel: #ffffff;
+  --surface-sub: #d3faea;
+  --ink-primary: #0b1814;
+  --ink-muted: #244f43;
+  --araki-gold: #d9ff00;
+  --araki-magenta: #ff19b3;
+  --araki-emerald: #00d48a;
+  --araki-cobalt: #6c2bd9;
+  --dot-a: rgba(108, 43, 217, 0.14);
+  --dot-b: rgba(255, 25, 179, 0.13);
+}
+
+.palette-crimson {
+  --surface-bg: #fff0f3;
+  --surface-header: #fff7f9;
+  --surface-panel: #ffffff;
+  --surface-sub: #ffe0e8;
+  --ink-primary: #220612;
+  --ink-muted: #66243f;
+  --araki-gold: #f5b700;
+  --araki-magenta: #e6004c;
+  --araki-emerald: #00b876;
+  --araki-cobalt: #1d4ed8;
+  --dot-a: rgba(230, 0, 76, 0.14);
+  --dot-b: rgba(245, 183, 0, 0.16);
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Crisp Vintage Manga Halftone Dot Paper */
+.halftone-bg {
+  background-image:
+    radial-gradient(var(--dot-a) 1.5px, transparent 1.6px),
+    radial-gradient(var(--dot-b) 1.3px, transparent 1.4px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+.halftone-card {
+  background-image: radial-gradient(rgba(18, 9, 31, 0.12) 1.4px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+/* Manga Speed Lines Burst */
+.manga-speedlines {
+  background-image: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(245, 183, 0, 0.22) 0deg 2.2deg,
+    transparent 2.2deg 9.5deg,
+    rgba(255, 31, 122, 0.15) 9.5deg 11.2deg,
+    transparent 11.2deg 18deg
+  );
+}
+
+/* Pure Black Hard Manga Borders & Shadows */
+.manga-box {
+  border: 3px solid #000000;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+.manga-box-lg {
+  border: 4px solid #000000;
+  box-shadow: 10px 10px 0 #000000;
+}
+
+.manga-btn {
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0 #000000;
+  transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.12s ease, filter 0.15s ease;
+}
+
+.manga-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #000000;
+}
+
+.manga-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+/* Araki Comic Title Styling */
+.araki-title {
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow:
+    3px 3px 0 #000000,
+    -1.5px -1.5px 0 #000000,
+    1.5px -1.5px 0 #000000,
+    -1.5px 1.5px 0 #000000,
+    6px 6px 0 rgba(255, 31, 122, 0.78);
+}
+
+.katakana-glyph {
+  font-family: "Yu Mincho", "MS PMincho", "Noto Serif JP", Georgia, serif;
+  font-weight: 900;
+  -webkit-text-stroke: 2px #000000;
+  text-shadow: 4px 4px 0 #000000;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3D TAROT CARD PERSPECTIVE & DOUBLE-SPIN REVEAL
+   ========================================================================== */
+.tarot-perspective {
+  perspective: 1400px;
+}
+
+.tarot-3d-inner {
+  transform-style: preserve-3d;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.tarot-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg) translateZ(1px);
+  position: absolute;
+  inset: 0;
+}
+
+.tarot-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes tarotDoubleSpin {
+  0%   { transform: scale(0.72) rotateY(0deg) rotateZ(-4deg); }
+  25%  { transform: scale(1.06) rotateY(220deg) rotateZ(2deg); }
+  65%  { transform: scale(1.12) rotateY(580deg) rotateZ(-1deg); }
+  88%  { transform: scale(1.08) rotateY(720deg) rotateZ(0deg); }
+  100% { transform: scale(1.18) rotateY(720deg) rotateZ(0deg); }
+}
+
+@keyframes tarotWrapFade {
+  0%   { opacity: 0.25; }
+  15%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.animate-tarot-spin {
+  animation: tarotDoubleSpin 0.88s cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
+}
+
+.animate-tarot-fade {
+  animation: tarotWrapFade 0.88s ease-out forwards;
+}
+
+/* Floating menacing & hero animations */
+@keyframes menacingFloat {
+  0%, 100% { transform: translate(0px, 0px) rotate(-6deg) scale(1); }
+  25% { transform: translate(-2px, -7px) rotate(-3deg) scale(1.04); }
+  50% { transform: translate(3px, -12px) rotate(-8deg) scale(1.02); }
+  75% { transform: translate(-3px, -5px) rotate(-4deg) scale(1.05); }
+}
+
+@keyframes heroBreath {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-7px) scale(1.015); }
+}
+
+@keyframes oraShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-9px, 6px) rotate(-1.1deg); }
+  40% { transform: translate(8px, -7px) rotate(1.1deg); }
+  60% { transform: translate(-7px, -5px) rotate(-0.8deg); }
+  80% { transform: translate(7px, 5px) rotate(0.8deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes sealedShake {
+  0%, 100% { transform: translateX(0) rotateY(0deg); }
+  20% { transform: translateX(-7px) rotateY(-14deg); }
+  40% { transform: translateX(7px) rotateY(14deg); }
+  60% { transform: translateX(-5px) rotateY(-8deg); }
+  80% { transform: translateX(5px) rotateY(8deg); }
+}
+
+.animate-menacing {
+  animation: menacingFloat 3.6s ease-in-out infinite;
+}
+
+.animate-hero-breath {
+  animation: heroBreath 3.8s ease-in-out infinite;
+}
+
+.animate-ora-shake {
+  animation: oraShake 0.16s linear infinite;
+}
+
+.animate-sealed-shake {
+  animation: sealedShake 0.42s ease-in-out;
+}
+
+/* Inline SVG normalization */
+.jojo-svg-host svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   TIME STOP GLOBAL FREEZE — DIO (9s Negative Monochrome) & JOTARO (5s Star Indigo)
+   ========================================================================== */
+.time-stopped-dio .world-freezable,
+.time-stopped-dio .world-freezable *,
+.time-stopped-jotaro .world-freezable,
+.time-stopped-jotaro .world-freezable * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+.time-stopped-dio .world-freezable {
+  filter: grayscale(1) contrast(1.8) brightness(0.78) invert(0.88) !important;
+  pointer-events: none !important;
+}
+
+.time-stopped-jotaro .world-freezable {
+  filter: sepia(0.45) hue-rotate(205deg) saturate(1.8) contrast(1.35) brightness(0.74) !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   VANILLA ICE — CREAM BLACK HOLE: REAL DOM WEBPAGE VORTEX DEVOUR!!
+   Literally spirals, warps, and sucks the ENTIRE website into the black void!
+   ========================================================================== */
+@keyframes blackHoleSwallow {
+  0% {
+    transform: scale(1) rotate(0deg) skew(0deg, 0deg);
+    filter: brightness(1) contrast(1) saturate(1);
+    border-radius: 0%;
+  }
+  45% {
+    transform: scale(0.58) rotate(180deg) skew(10deg, -8deg);
+    filter: brightness(0.7) contrast(1.5) saturate(1.6) hue-rotate(240deg);
+    border-radius: 24%;
+  }
+  100% {
+    transform: scale(0.012) rotate(620deg) skew(22deg, -18deg);
+    filter: brightness(0.05) contrast(2) blur(4px);
+    border-radius: 50%;
+  }
+}
+
+@keyframes blackHoleSpitOut {
+  0% {
+    transform: scale(0.02) rotate(-260deg);
+    filter: brightness(0.1) contrast(2);
+  }
+  70% {
+    transform: scale(1.04) rotate(8deg);
+    filter: brightness(1.15) contrast(1.1);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: none;
+  }
+}
+
+.void-devouring .world-freezable {
+  transform-origin: 50vw 50vh !important;
+  animation: blackHoleSwallow 2.2s cubic-bezier(0.55, 0.04, 0.85, 0.25) forwards !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+/* Mobile Responsive & Touch Polish */
+html,
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.void-restoring .world-freezable {
+  transform-origin: 50vw 50vh !important;
+  animation: blackHoleSpitOut 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+/* ==========================================================================
+   MARIAH — BASTET MAGNET CHAOS: REAL DOM UI MAGNETIC PULL & JITTER!
+   ========================================================================== */
+@keyframes domMagnetJitter {
+  0%   { transform: translate(-4px, 3px) rotate(-2.5deg) scale(1.02); }
+  33%  { transform: translate(5px, -4px) rotate(2.8deg) scale(0.98); }
+  66%  { transform: translate(-5px, -2px) rotate(-2deg) scale(1.03); }
+  100% { transform: translate(4px, 4px) rotate(2.2deg) scale(0.99); }
+}
+
+.magnet-chaos .world-freezable .manga-btn,
+.magnet-chaos .world-freezable .manga-box img {
+  animation: domMagnetJitter 0.22s linear infinite !important;
+  box-shadow: 0 0 18px rgba(56, 232, 255, 0.85), 4px 4px 0 #000 !important;
+}
+
+/* Custom Araki Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-sub);
+  border-left: 2px solid #000;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--araki-gold);
+  border: 2px solid #000;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--araki-magenta);
+}

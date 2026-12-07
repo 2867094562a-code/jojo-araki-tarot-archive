@@ -1,0 +1,9 @@
+node_modules
+dist
+dist-ssr
+*.local
+*.mp4
+scripts/_v4_scan/
+scripts/*.json
+scripts/*.png
+.DS_Store
