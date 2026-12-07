@@ -224,6 +224,10 @@ export default function App() {
     [selectedChar, unlockedCharacters, openCharacterDirect]
   );
 
+  const handleFinishTimeStop = useCallback(() => {
+    setTimeStopMode(null);
+  }, []);
+
   const currentPalette = PALETTE_CYCLE[paletteIdx];
   const isDarkTheme = currentPalette.id === 'palette-classic';
 
@@ -304,9 +308,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    stopVoice();
                     const dio = unlockedCharacters.find((c) => c.id === 'dio_p3');
                     if (dio) openCharacterDirect(dio);
-                    playVoice('./voices/dio_q1_zawarudo.mp3');
                     setTimeStopMode('dio');
                   }}
                   className="manga-btn inline-flex items-center justify-center gap-1.5 bg-[#FF1F7A] px-2.5 py-2 text-[11px] sm:px-3.5 sm:text-xs font-black text-white"
@@ -318,6 +322,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    stopVoice();
                     const jotaro = unlockedCharacters.find((c) => c.id === 'jotaro');
                     if (jotaro) openCharacterDirect(jotaro);
                     setTimeStopMode('jotaro');
@@ -520,8 +525,8 @@ export default function App() {
       {/* =================================================================== */}
       <TimeStopOverlay
         mode={timeStopMode}
-        onPlayVoice={playVoice}
-        onFinish={() => setTimeStopMode(null)}
+        muted={muted}
+        onFinish={handleFinishTimeStop}
       />
 
       <OraBarrageOverlay
