@@ -9,6 +9,8 @@ export interface Frame {
   count: number
   quick: boolean
   memory: string
+  food?: HTMLImageElement
+  spirit?: HTMLImageElement
   pass: 'back' | 'front'
   left: number
   right: number

@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SRC, PUBLIC = ROOT / "src", ROOT / "public"
 PLATES = SRC / "assets" / "svg"
-EXPECTED = {"SVG": 80, "STILLS34": 62, "P4 MP3": 10}
+EXPECTED = {"SVG": 85, "STILLS34": 66, "P4 MP3": 12}
 ISSUES, WARNINGS = [], []
 URL = re.compile(r"""url\(\s*['"]?([^)'"]+)['"]?\s*\)""", re.I)
 ASSET = re.compile(r"""['"](\./(?:stills|voices)/[^'"\r\n]*?\.(?:mp3|webp))['"]""")
@@ -47,8 +47,9 @@ def svg(path, owner):
     if re.search(r"NaN|(?i:\bnan\b|undefined|Infinity|<!DOCTYPE|<\?xml-stylesheet|@import)", raw):
         raise ValueError("non-finite value, undefined, or external declaration")
     root = ET.fromstring(raw)
-    if root.tag != NS + "svg" or root.get("viewBox", "").split() != ["0", "0", "600", "720"]:
-        raise ValueError("expected SVG with viewBox 0 0 600 720")
+    height = "580" if path.stem == "tonio_pasta" else "720"
+    if root.tag != NS + "svg" or root.get("viewBox", "").split() != ["0", "0", "600", height]:
+        raise ValueError(f"expected SVG with viewBox 0 0 600 {height}")
     ids, refs = set(), set()
     for node in root.iter():
         tag = node.tag.rsplit("}", 1)[-1]
@@ -148,6 +149,7 @@ def audit():
     if re.search(r"""['"]koichi_awake['"]""", src):
         wanted.add("koichi_awake")
 
+    wanted.update(re.findall(r"""getSvgUrl\(['"](\w+)['"]\)""", src))
     paths = sorted(PLATES.glob("*.svg"))
     found = {p.stem for p in paths}
     count("SVG", len(paths))

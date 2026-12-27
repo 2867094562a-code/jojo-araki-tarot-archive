@@ -24,6 +24,14 @@ export const STILLS34: Record<string, {src:string;caption:string;episode:string}
     {"src": "./stills/tamami_hd1.webp", "caption": "广濑家中，玉美托腮假笑", "episode": "S04 E06 · 13:41"},
     {"src": "./stills/tamami_hd2.webp", "caption": "玉美脸上浮现回音留下的拟声词", "episode": "S04 E06 · 17:34"},
   ],
+  tonio: [
+    {"src": "./stills/tonio_hd1.webp", "caption": "餐厅里，托尼欧微笑欠身送客", "episode": "S04 E10 · 21:33"},
+    {"src": "./stills/tonio_hd2.webp", "caption": "托尼欧摊开双手，珍珠果酱在身边浮现", "episode": "S04 E10 · 20:23"},
+  ],
+  akira: [
+    {"src": "./stills/akira_hd1.webp", "caption": "杜王港，音石明抱着白色电吉他仰头一笑", "episode": "S04 E12 · 05:31"},
+    {"src": "./stills/akira_hd2.webp", "caption": "音石明身前，辛红辣椒裹着金色电光出击", "episode": "S04 E12 · 07:01"},
+  ],
   rohan: [
     {"src": "./stills/rohan_hd1.webp", "caption": "漫画家露伴在门口露出笑意", "episode": "S04 E14 · 04:16"},
     {"src": "./stills/rohan_hd2.webp", "caption": "露伴俯下身，一把捂住康一的嘴", "episode": "S04 E14 · 14:23"},

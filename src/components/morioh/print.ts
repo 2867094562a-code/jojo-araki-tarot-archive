@@ -1,5 +1,6 @@
 import type { Frame } from './frame'
 import type { CharacterEntry } from '../../data/characters'
+import { supper, blackout } from './trattoria-port'
 import { postcard } from './postcard'
 import { tendency } from './tendency'
 import { phantom } from './phantom'
@@ -18,6 +19,7 @@ const colors: Record<string, [string,string,string]> = {
   holly:['#101a29','#17574d','#ffcdcd'], empress:['#15091d','#771344','#ffa2c2'],
   josuke_p4:['#1d0b37','#b7147d','#64fff7'], okuyasu:['#080d2c','#183fb4','#8cfbff'],
   keicho:['#141225','#75372b','#ffc254'], koichi:['#041d26','#007454','#b3ff3f'],
+  tonio:['#2b0f1d','#bc4725','#ffdf86'], akira:['#090d25','#561790','#ffe439'],
   tamami:['#210d27','#931633','#ffc853'], rohan:['#101334','#107361','#e9ff7f'],
   shigechi:['#28143a','#ac481b','#ffe454'], yukako:['#100e2f','#60176f','#ff7dc7'],
   jotaro_p4:['#090d2e','#143f8a','#72eeff'], kira_p4:['#200d24','#981454','#ffa452'],
@@ -117,6 +119,7 @@ function actionLines(f:Frame,age:number,charge:number){
 const focus:Record<string,number>={
   jonathan:.81,zeppeli:1.02,tonpetty:1.2,erina:1.08,bruford:1.15,tarkus:.74,holly:1.12,empress:.4,
   joseph_p2:.88,lisalisa:1.13,santana:.98,suzi_q:1.02,
+  tonio:1.18,akira:1.39,
   josuke_p4:1.51,okuyasu:1.27,keicho:.74,koichi:.57,tamami:.8,rohan:.61,shigechi:1.87,yukako:1.1,jotaro_p4:1.9,kira_p4:1.65}
 
 export function render(f:Frame,hero:HTMLCanvasElement,bg:HTMLCanvasElement,c:CharacterEntry){
@@ -130,7 +133,7 @@ export function render(f:Frame,hero:HTMLCanvasElement,bg:HTMLCanvasElement,c:Cha
   g.globalAlpha=id==='jotaro_p4'?.30:id==='josuke_p4'||id==='okuyasu'?.48:.68
   g.drawImage(bg,left,top,right-left,bottom-top)
   g.globalAlpha=1
-  const vfx=c.part===1?phantom:c.part===2?(id==='suzi_q'?postcard:tendency):c.part===3?stardust:id==='keicho'||id==='tamami'||id==='shigechi'?arsenal:
+  const vfx=id==='tonio'?supper:id==='akira'?blackout:c.part===1?phantom:c.part===2?(id==='suzi_q'?postcard:tendency):c.part===3?stardust:id==='keicho'||id==='tamami'||id==='shigechi'?arsenal:
     id==='jotaro_p4'||id==='kira_p4'?chrono:
     id==='yukako'||id==='koichi'||id==='rohan'?resonance:null
   if(id==='kira_p4' && f.origin){
