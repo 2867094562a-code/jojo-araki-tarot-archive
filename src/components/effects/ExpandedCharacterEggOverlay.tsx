@@ -3,6 +3,7 @@ import './ExpandedCharacterEggOverlay.css';
 import { Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { EasterEggType } from '../../data/characters';
 import { jojoSound } from '../../utils/jojoSoundEngine';
+import { CasterTag } from '../morioh/CasterTag';
 
 interface ExpandedCharacterEggOverlayProps {
   activeEgg: EasterEggType | null;
@@ -22,44 +23,44 @@ const SPEEDWAGON_LINES = [
 ];
 
 const RECEIPT_LINES = [
-  'STAR PLATINUM EXPRESS · 结算凭证',
-  '--------------------------------',
-  '项目：卡拉奇街头人肉踏板羞辱',
-  '项目：强行敲诈勒索乔瑟夫',
-  '项目：嘲讽星尘斗士全员',
-  '结算方式：三页半欧拉连打 (×128)',
-  '主判官签名：空条 承太郎',
-  '备注：不用找零了！(釣はいらねーぜ)',
+  '收件人　你　　　　　卡拉奇分店',
+  '向乔瑟夫植入「恋人」　　　　　× 1',
+  '逼承太郎当人肉踏板　　　　　× 1',
+  '偷走首饰，再把罪名推给承太郎 × 1',
+  '─────────────────────',
+  '应付　白金之星 · 三页半欧拉',
+  '签发人　空条承太郎',
+  '「收好你的收据。不用找零了！」',
 ];
 
 const THOTH_PAGES = [
   {
     page: 'PAGE 1 / 3 · 绝对预言',
-    title: '承太郎误食橘子炸弹！？',
-    caption: '「在车厢里，戴帽子的男人正要剥开一颗画着笑脸的橘子……下一秒轰然炸裂！」',
+    title: '你手里的橘子在笑？',
+    caption: '「你刚把它递给戴帽子的男人，书里就画出了爆炸。可车上那顶帽子底下，真是承太郎吗？」',
     stamp: '100% 必中！',
     accent: '#FF8A1F',
   },
   {
     page: 'PAGE 2 / 3 · 绝对预言',
-    title: '正午 12 点整 · 水管穿膛！',
-    caption: '「把枪口伸进墙壁水管里开火吧——子弹会精准拐弯贯穿目标！」（荷尔·荷斯：你确定？！）',
+    title: '你看表了？正午开枪！',
+    caption: '「把枪口伸进水管，等你手表走到十二点整就扣扳机。可你的表，快了几分钟……」',
     stamp: '绝无差错！',
     accent: '#E11D48',
   },
   {
     page: 'PAGE 3 / 3 · 绝对预言',
-    title: '欧因哥＆波因哥兄弟命运逆转！',
-    caption: '「波因哥！托托神的预言果然百分百应验了——等等，怎么炸的是我自己啊？！」',
+    title: '翻到最后，炸的是谁？',
+    caption: '「你再看一眼那张脸。戴帽子的男人正变回欧因哥！托托神画对了，你却猜错了！」',
     stamp: '托托神 100%',
     accent: '#7C3AED',
   },
 ];
 
 const ATUM_QUESTIONS = [
-  { q: '「你是打算用右直拳揍我吗？」', answer: 'NO' as const, sub: '亚图姆神读心结果：你的灵魂回答了 NO! NO! NO!' },
-  { q: '「难道你刚才在电玩里出千作弊了？」', answer: 'NO' as const, sub: 'NO! NO! NO! NO! —— 根本没有作弊？！' },
-  { q: '「莫非……左右双拳一起欧拉？！」', answer: 'YES' as const, sub: 'YES! YES! YES! YES! —— YES!!' },
+  { q: '你要用右直拳揍我吗？', answer: 'NO' as const, sub: '你的灵魂摇了摇头。不是右拳。' },
+  { q: '刚才那局，你出千了？', answer: 'NO' as const, sub: '读到了……你根本没出千！' },
+  { q: '难道你要左右开弓？', answer: 'YES' as const, sub: '你还没开口，灵魂就抢着说了「是」！' },
 ];
 
 interface EffectLabel {
@@ -70,19 +71,517 @@ interface EffectLabel {
 }
 
 const labels: Partial<Record<EasterEggType, EffectLabel>> = {
-  vanilla_void: { name: '亚空瘴气', title: '正在吞噬网页！', action: '拖动黑洞，点击吸入星屑', ink: '#ddbbff' },
-  mariah_magnet: { name: '巴斯提女神', title: 'ビビビッ！！强磁吸扯！', action: '拖动磁极，点击释放电弧', ink: '#59efff' },
+  vanilla_void: { name: '亚空瘴气', title: '你的视野在消失！', action: '拖动黑洞，点按吸进碎片', ink: '#ddbbff' },
+  mariah_magnet: { name: '巴斯提女神', title: '你成了磁铁！', action: '拖动磁极，点按释放电弧', ink: '#59efff' },
   dio_freeze: { name: '气化冷冻法', title: 'WRYYYYYY!!', action: '点按或拖动，在画面上凝结冰晶', ink: '#99efff' },
   wamuu_sandstorm: { name: '风之流法', title: '神砂岚！！', action: '拖动双旋风，点按聚拢风眼', ink: '#88f3ff' },
   kars_ultimate: { name: '究极生物', title: '辉彩滑刀！', action: '拖动光源，点击挥出光刃', ink: '#fff495' },
-  jgeil_mirror: { name: '倒吊男', title: '镜面光轨', action: '拖动硬币，改变最后一次折射', ink: '#ffdc60' },
+  jgeil_mirror: { name: '倒吊男', title: '它在你的倒影里！', action: '拖动硬币，改变光线落点', ink: '#ffdc60' },
   esidisi_flame: { name: '怪焰王流法', title: '怪焰王大车轮！！', action: '拖动沸血，看艾斯迪斯如何冷静下来', ink: '#ff907e' },
   stroheim_uv: { name: '紫外线照射装置', title: '德意志科学技术世界第一！！', action: '拖动瞄准镜，点击锁定照射', ink: '#9bdfff' },
-  hol_horse_bullet: { name: '皇帝', title: '枪比剑更强！', action: '移动手指引导子弹，点击再次开火', ink: '#ffce5b' },
-  ndoul_geb: { name: '盖布神', title: '四公里听声水刃！', action: '点按画面制造声响，引导水刃', ink: '#5bdeff' },
-  pet_shop_icicles: { name: '荷鲁斯神', title: '极寒冰锥雨！', action: '点击击碎冰锥，滑动扫开冰雨', ink: '#a5efff' },
-  enyaba_fog: { name: '正义', title: '浓雾已笼罩全镇！', action: '移动手指驱散雾气，引开骷髅', ink: '#76f7be' },
+  hol_horse_bullet: { name: '皇帝', title: '子弹追上你了！', action: '移动引导子弹，点按再开一枪', ink: '#ffce5b' },
+  ndoul_geb: { name: '盖布神', title: '听见你的脚步了！', action: '点按出声，把水刃引开', ink: '#5bdeff' },
+  pet_shop_icicles: { name: '荷鲁斯神', title: '冰锥迎面袭来！', action: '点按击碎，滑动扫开冰雨', ink: '#a5efff' },
+  enyaba_fog: { name: '正义', title: '雾在牵你的手！', action: '滑动驱散雾气，引开骷髅', ink: '#76f7be' },
 };
+
+// The camera plane is 800 units on the short side. Timelines are evaluated
+// from the current gesture so that input restarts the attack without new RAFs.
+const attacks: Partial<Record<EasterEggType, [string, string, string]>> = {
+  vanilla_void: ['#c382ff', '#5c196f', 'ガオン'],
+  mariah_magnet: ['#7ff9ff', '#126781', 'ビリッ'],
+  jgeil_mirror: ['#ffd572', '#5c416b', 'キラッ'],
+  hol_horse_bullet: ['#ffce5b', '#98442e', 'ズキュン'],
+  ndoul_geb: ['#5ce8ff', '#0c5774', 'ザバッ'],
+  pet_shop_icicles: ['#9ef8ff', '#154aa3', 'バキッ'],
+  enyaba_fog: ['#80ffbf', '#15443d', 'ゴゴゴ'],
+  alessi_sethan: ['#fff87a', '#6327a8', 'ニヤリ'],
+  darby_chips: ['#ffdc6a', '#047156', 'グッド'],
+  darby_younger_yesno: ['#72ffd0', '#0c5068', 'ピッ'],
+  steely_receipt: ['#ffbb5e', '#922644', 'オラッ'],
+  boingo_thoth: ['#ffd559', '#853a76', 'ドンッ'],
+};
+
+type Mark = {x:number; y:number; born:number};
+const tau = Math.PI * 2;
+const unit = (u:number) => Math.min(1, Math.max(0,u));
+const ease = (u:number) => 1 - (1-unit(u)) ** 3;
+const {sin,cos} = Math;
+
+function audienceStage(c: CanvasRenderingContext2D, egg:EasterEggType, reduced:boolean) {
+  const [accent] = attacks[egg]!;
+  const ink = '#160a27', white = '#fffdf1';
+  const paths = new Map<string,Path2D>();
+  type Pigment = string | CanvasGradient;
+  function gradient(x:number,y:number,...colors:string[]) {
+    const g = c.createLinearGradient(-x,-y,x,y);
+    colors.forEach((color,i) => g.addColorStop(i/(colors.length-1),color));
+    return g;
+  }
+  function edge(color:Pigment,width:number,p?:Path2D) {
+    c.lineWidth=width; c.strokeStyle=color;
+    if (p) c.stroke(p); else c.stroke();
+  }
+  function path(d:string,fill?:Pigment,stroke?:Pigment,width=3) {
+    let p=paths.get(d);
+    if (!p) { p=new Path2D(d); paths.set(d,p); }
+    if (fill) { c.fillStyle=fill; c.fill(p); }
+    if (stroke) edge(stroke,width,p);
+  }
+  function oval(x:number,y:number,rx:number,ry:number,fill?:Pigment,stroke?:Pigment,width=3) {
+    c.beginPath(); c.ellipse(x,y,rx,ry,0,0,tau);
+    if (fill) { c.fillStyle=fill; c.fill(); }
+    if (stroke) edge(stroke,width);
+  }
+  function place(x:number,y:number,size=1,angle=0) {
+    c.save(); c.translate(x,y); c.rotate(angle); c.scale(size,size);
+  }
+  function halo(x:number,y:number,r:number,color:string) {
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color); g.addColorStop(1,color.slice(0,7)+'00');
+    c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function sparkle(x:number,y:number,r:number,angle=0) {
+    place(x,y,r/52,angle);
+    path('M-4 -5L0 -62L5 -5L42 0L4 4L0 62L-4 4L-42 0Z',white);
+    c.restore();
+  }
+  // A permanent contact point on the lens; zooming shards and rays are transient.
+  function strike(x:number,y:number,time:number,r=1,hole=false) {
+    if(time<0 || time>1.7) return;
+    const a=unit(1-time/.46);
+    place(x,y,r*(.45+.55*ease(time*13)),x*3);
+    c.globalAlpha*=unit((1.7-time)*1.5);
+    c.beginPath();
+    for(let i=0;i<12;i++) {
+      c.rotate(2.4);
+      const reach=76+32*cos(i*7+x);
+      c.moveTo(0,0); c.lineTo(23,5); c.lineTo(37,-1);
+      c.lineTo(reach,6); c.lineTo(reach*1.68,-5);
+      if(i%3) { c.moveTo(37,-1); c.lineTo(47,-13); c.lineTo(58,-15); }
+      else { c.moveTo(23,5); c.lineTo(38,21); c.lineTo(45,42); }
+    }
+    edge('#251334aa',3); edge('#e5fcff',1.4);
+    if(hole) {
+      path('M-24 -14L-12 -34L-5 -25L12 -28L28 -11L23 9L35 18L11 22L0 28L-17 19L-30 20Z', '#8dc4df',white,2);
+      oval(0,0,20,20,ink,'#49394b',4);
+    }
+    if(a>0) {
+      c.globalAlpha*=a;
+      halo(0,0,155*a,accent+'bb');
+      oval(0,0,160-121*a,160-121*a,undefined,white,3*a);
+      for(let i=0;i<14;i++) {
+        place((1-a)*235,0,.4+sin(i*8)**2);
+        path('M-20 0L8 -9L35 8Z',i%2?accent:white,ink,1.3);
+        c.restore(); c.rotate(2.4);
+      }
+      sparkle(0,0,175*a);
+    }
+    c.restore();
+  }
+
+  function abyss(x:number,y:number,t:number,u:number) {
+    const birth=.09+.91*ease(t*1.8);
+    const rush=unit((u-.15)*2.5);
+    const r=(185+8*sin(4*t)+57*sin(rush*Math.PI))*birth;
+    place(x,y,r/180,-.24);
+    halo(0,0,437,'#e40d9f');
+    for(let layer=0;layer<2;layer++) {
+      if(layer) {
+        oval(0,0,187,187,'#381052','#ff97fa',6);
+        oval(0,0,179,179,'#05010f',white,4);
+      }
+      c.save();
+      if(layer) { c.beginPath(); c.rect(-480,0,960,265); c.clip(); }
+      c.scale(1,.31); c.rotate(t*2);
+      for(let i=0;i<21;i++) {
+        c.rotate(2.4); c.beginPath(); c.arc(0,0,182+i*10,0,1+i%4);
+        edge(['#e38aff','#fff0f5','#ac49ff','#ef1387','#ffcbf6'][i%5],4+8*cos(i)**2);
+      }
+      c.restore();
+    }
+    for(let i=0;i<53;i++) {
+      const z=1-(t*(.32+i%5*.037)+i*.618)%1;
+      const a=i*2.4+t*.88+4*(1-z)**3;
+      const dist=183+z*690;
+      place(cos(a)*dist,sin(a)*dist,z*(.62+i%6*.12),a+t*2);
+      if(i%4===0) {
+        path('M-26 -33L33 -14L7 32L-24 23Z','#fbdfff',ink,3);
+        path('M-19 -25L24 -12L15 3L-19 -3Z','#a43690');
+        path('M-16 5L7 11M-16 14L4 19',undefined,ink,3);
+      } else path('M0 0L-12 34L8 16Z',i%2?white:accent);
+      c.restore();
+    }
+    for(let i=0;i<10;i++) {
+      const a=t*.67+i*2.4;
+      sparkle(183*cos(a),183*sin(a),10+i*2+10*sin(t*4+i),a);
+    }
+    c.restore();
+  }
+
+  function magnet(x:number,y:number,t:number,u:number) {
+    const hit=unit((u-.24)*2.6);
+    place(x,y,.17+.83*ease(t*2)+.22*sin(Math.PI*hit),-.12+.04*sin(5*t));
+    halo(0,0,375,'#36f0ff');
+    for(let i=0;i<4;i++) {
+      const r=130+(1-(t*.72+i*.25)%1)*360;
+      oval(0,0,r,r,undefined,'#83fffd9e',3);
+    }
+    for(let i=0;i<7;i++) {
+      c.save(); c.rotate(i*tau/7+t*.42);
+      c.beginPath(); c.moveTo(64,0);
+      for(let j=0;j<8;j++) c.lineTo(112+j*42,32*sin(j*17+i*56+t*16));
+      edge(i%2?'#ff2585':'#4087fd',11); edge(white,3);
+      c.restore();
+    }
+    const steel=gradient(45,78,'#a1bcdf',white,'#80c9ee','#494878','#d2faff');
+    // Bastet's outlet is fixed to this side of the glass.
+    path('M-89 -123L82 -123L99 -103V123L-71 132L-90 118Z','#3e4671',ink,6);
+    path('M-89 -123H82V113L-89 118Z',steel,ink,5);
+    for(const dy of [-52,45]) {
+      place(-3,dy);
+      path('M-54 -36Q0 -47 54 -36L63 -20V20L54 36Q0 47 -54 36L-63 21V-20Z','#f2fff7',ink,4);
+      path('M-29 -15H-17V17H-29ZM17 -15H29V17H17Z',ink);
+      path('M-26 -13V9M20 -13V9',undefined,'#5e6297',2);
+      c.restore();
+    }
+    for(const dy of [0,105,-107]) {
+      oval(-3,dy,6,6,'#565778',ink,2); c.fillStyle=white; c.fillRect(-7,dy,8,2);
+    }
+    for(let i=0;i<11;i++) {
+      const z=(u*.66+i*.618)%1;
+      const r=644-493*ease(z), angle=t*.4+i*tau/11;
+      place(cos(angle)*r,sin(angle)*r,.36+1.4*z*z,angle+z*5);
+      c.globalAlpha*=unit((1-z)*6);
+      if(i%3===0) {
+        path('M-62 -29Q-29 -32 -24 -10L38 -11Q72 -33 77 0Q69 34 38 11L-24 9Q-42 39 -74 19L-46 6L-49 -10L-76 -17Z',steel,ink,4);
+        oval(57,0,9,9,ink,white,2);
+        path('M-26 -4L30 -4',undefined,white,4);
+      } else if(i%3===1) {
+        path('M-35 -4L-14 -29H19L35 -4V12L16 33H-15L-35 12Z','#555584',ink,4);
+        path('M-35 -4L-14 -29H19L35 -4L17 21H-16Z',steel,ink,3);
+        oval(0,-4,15,14,ink,white,2);
+      } else {
+        path('M-68 0L-24 -10L28 -8V-21H46V21H28V8L-24 10Z',steel,ink,4);
+        path('M-25 8L-15 -9M-11 8L-1 -9M4 8L14 -9M19 8L27 -8',undefined,'#524f7c',3);
+      }
+      c.restore();
+    }
+    c.restore();
+    strike(x+66,y+96,u-.53,.82);
+  }
+
+  function mirror(x:number,y:number,w:number,h:number,t:number,u:number) {
+    const route=[[.19*w,.32*h],[.79*w,.71*h],[.81*w,.29*h],[.2*w,.69*h],[x,y]];
+    const phase=unit(u/.82)*4;
+    for(const [i,[px,py]] of route.entries()) {
+      if(i===4) break;
+      place(px,py,.28+.72*ease(t*3-i*.15),.25*sin(t+i*12));
+      const crystal=gradient(20,76,'#c4f6ff','#7269ce','#b6f4ff','#3b4776');
+      path('M-84 -37L41 -88L91 -14L46 66L-68 90Z',crystal,ink,8);
+      path('M-84 -37L41 -88L91 -14L46 66L-68 90Z',undefined,white,3);
+      path('M-64 74L-70 16L11 -72L31 -78ZM-41 78L73 -25L81 -14L-30 75Z','#ffffff88');
+      path('M-64 -2Q-11 -45 64 -24L38 2Q-13 53 -64 -2Z','#ffed90',ink,5);
+      oval(0,-5,20,22,'#be3449',ink,3); oval(0,-4,6,20,ink);
+      oval(-7,-14,6,6,white);
+      path('M-66 -7L-33 -30L29 -41M-46 23L-32 36L14 25',undefined,ink,4);
+      c.restore();
+    }
+    c.beginPath(); c.moveTo(...route[0] as [number,number]);
+    let px=route[0][0],py=route[0][1];
+    for(let i=1;i<=4;i++) {
+      const a=unit(phase-i+1);
+      px+=(route[i][0]-px)*a; py+=(route[i][1]-py)*a;
+      c.lineTo(px,py);
+    }
+    c.save(); c.globalAlpha*=unit((1.84-u)*2);
+    edge('#ffae3e52',28); edge('#ffa729',9); edge('#fffde3',4);
+    c.restore();
+    const zoom=unit((u-.72)*3.3);
+    place(x,y,.58+.84*ease(zoom),-.32);
+    c.scale(.34+.66*Math.abs(cos(4*t)*(1-zoom)+zoom),1);
+    oval(0,7,79,79,'#a65218',ink,7);
+    oval(0,0,79,79,gradient(26,75,'#ffe668','#d98017',white,'#ffa829','#b85a16'),ink,5);
+    oval(0,0,66,66,undefined,'#fff4a2',5);
+    path('M-15 -12L4 -31H18V40H-3V-5L-15 6Z','#d67c22',white,3);
+    for(let i=0;i<36;i++) {c.rotate(tau/36);c.fillStyle='#9f551c';c.fillRect(71,-1,5,3);}
+    c.restore();
+    halo(px,py,95,'#fff9a6'); sparkle(px,py,66,t);
+    strike(x,y,u-.88,1.7);
+  }
+
+  // Once the bullet strikes, the hole stays in the glass as the pointer moves.
+  let contact: {x:number;y:number;shot:number} | undefined;
+  function emperor(x:number,y:number,w:number,h:number,t:number,u:number,shot:number) {
+    if (u>=.81) {
+      if (!contact || contact.shot!==shot) contact={x:x/w,y:y/h,shot};
+      x=contact.x*w;
+      y=contact.y*h;
+    }
+    const launchX=(x>w/2?.08:.92)*w;
+    const a=unit(u/.83);
+    const bend=(v:number)=>({
+      x: launchX+(x-launchX)*v+sin(tau*v)*(x>w/2?1:-1)*w*.24,
+      y: .83*h+(y-.83*h)*v-sin(v*Math.PI)*h*.4
+    });
+    const now=bend(a);
+    if(a<1) {
+      place(x,y,1.3-a*.5,t*1.6);
+      oval(0,0,50,50,undefined,'#ff416e',4);
+      oval(0,0,37,37,undefined,white,1.5);
+      for(let i=0;i<4;i++) { c.rotate(tau/4); c.fillStyle=white;c.fillRect(30,-3,37,6); }
+      c.restore();
+    }
+    if(u<1.19) {
+      c.save(); c.globalAlpha*=unit((1.19-u)*3);
+      c.beginPath();
+      for(let i=0;i<=48;i++) {
+        const p=bend(a*i/48);
+        c.lineTo(p.x,p.y);
+      }
+      edge('#83e4ff77',21); edge('#ff8e26',10); edge('#ffffc9',4);
+      c.restore();
+    }
+    if(a<1) {
+      const prev=bend(a-.02);
+      place(now.x,now.y,.2+a**3*1.86,Math.atan2(now.y-prev.y,now.x-prev.x));
+      halo(0,0,165,'#ffb224');
+      const copper=gradient(0,53,'#fa6e27','#ffd24a',white,'#fe9937','#963544','#ffcf65');
+      path('M-114 -49H0Q73 -40 73 0Q73 40 0 49H-114Z',copper,ink,5);
+      path('M-98 -47Q-136 0 -98 47M-85 -47Q-121 0 -85 47',undefined,ink,5);
+      oval(15,0,50*a+7,50,copper,ink,4);
+      oval(15,0,40*a,41,undefined,'#ffea7b',3);
+      sparkle(36,-23,32);
+      c.restore();
+    }
+    strike(x,y,u-.81,1.95,true);
+    if(u>.84) {
+      place(x,y,1,-.13);
+      for(let i=0;i<8;i++) {
+        c.rotate(2.4);
+        const r=230*ease((u-.84)*3)+i*17;
+        c.save(); c.globalAlpha*=unit(1.62-u);
+        c.translate(r,0); path('M-44 0L15 -9L5 0L53 5L5 9Z','#ffe350',ink,2); c.restore();
+      }
+      c.restore();
+    }
+  }
+
+  function water(x:number,y:number,w:number,h:number,t:number,u:number) {
+    const wave=unit((u-.12)*1.65);
+    const up=ease(wave), hit=unit((u-.64)*3.4);
+    const sx=w*.51, sy=h*.88;
+    for(let i=0;i<4;i++) {
+      const r=58+((i*.25+t*.76)%1)*442;
+      oval(sx,sy,r,r*.14,undefined,'#96faffab',4);
+    }
+    const ax=sx+(x-sx)*up, ay=sy+(y-sy)*up;
+    const deep=gradient(0,h*.55,'#e8fcff','#19e2ff','#0971d0','#a2fcff');
+    c.beginPath(); c.moveTo(sx-135,h+80); c.bezierCurveTo(sx+24,sy-210,ax-245,ay+131,ax-96,ay);
+    c.lineTo(ax+95,ay); c.bezierCurveTo(ax+102,ay+221,sx+235,sy-190,sx+90,h+80);
+    c.fillStyle=deep; c.fill(); edge('#1b2868',6); edge('#a9feff',3);
+    place(ax,ay,.18+.82*up+.2*sin(hit*Math.PI),-.31+.04*sin(4*t));
+    const aqua=gradient(45,108,'#fffdf9','#78faff','#1fa1dc','#284eb7');
+    path('M-98 174Q-112 66 -157 12Q-216 -30 -206 -90Q-160 -31 -109 -30L-125 -184Q-93 -163 -69 -75Q-76 -189 -45 -241L-11 -82Q3 -223 50 -258L38 -83Q70 -178 141 -196L94 -46Q147 -125 203 -116Q132 -33 131 21Q123 86 55 160L-16 221Z',aqua,'#072668',7);
+    path('M-110 36L-156 10L-96 87L-57 171L-73 55L-75 -33L-118 -142L-94 -14ZM-49 -209L-37 -13L-18 38L-13 -50ZM45 -204L5 -63L-7 25L24 -31ZM162 -97L85 -8L51 89L86 65Z','#c4feff');
+    path('M-58 58L9 -4L59 4L121 -89L68 24L7 42L-12 143Z','#2144a288');
+    path('M-97 68Q-102 164 -23 248M48 89Q12 147 9 228M-139 7L-187 -51M66 -42L120 -173',undefined,white,6);
+    c.restore();
+    for(let i=0;i<29;i++) {
+      const z=(t*.85+i*.618)%1, a=i*2.4, r=126+z*348;
+      place(ax+r*cos(a),ay+sin(a)*r+z*z*180,.12+z*.86,a+Math.PI/2);
+      path('M0 -32Q32 26 0 26Q-32 23 0 -32Z','#46d9fa',white,2); oval(-6,6,4,8,white);
+      c.restore();
+    }
+    if(u>.57 && u<1.66) {
+      place(x,y,1,-.43); c.globalAlpha*=unit((1.66-u)*2);
+      for(let i=0;i<3;i++) {
+        c.translate(56,16); c.beginPath();
+        c.moveTo(-17,420); c.quadraticCurveTo(-57,0,75,420-880*ease(hit));
+        c.quadraticCurveTo(-25,0,-17,420); c.fillStyle=white; c.fill(); edge('#85eaff',3);
+      }
+      c.restore();
+    }
+  }
+
+  function ice(w:number,h:number,t:number,age:number,marks:Mark[],scale:number) {
+    for(let i=0;i<16;i++) {
+      const p=(t*.64+i*.618)%1, z=p**2.7;
+      const a=i*2.4+Math.PI;
+      const x=w*(.5+.44*cos(a)*z), y=h*(.24+(.33+.39*sin(a))*z);
+      if(marks.some(m=>age-m.born<.34 && Math.hypot(x-m.x/scale,y-m.y/scale)<145)) continue;
+      place(x,y,.07+z*1.72,-.46*cos(a)-.37);
+      c.globalAlpha*=unit((1-p)*10);
+      path('M-75 -144L0 -194L72 -120L46 13L0 115L-55 32Z','#66dfff','#1e2168',5);
+      path('M-75 -144L-14 -93L0 115L-53 31Z','#3583ef');
+      path('M-14 -93L72 -120L0 115Z','#aff7ff');
+      path('M-75 -144L0 -194L72 -120L-14 -93Z','#ecffff');
+      path('M-75 -144L-14 -93L72 -120M-14 -93L0 115M-41 -126L-20 24',undefined,white,4);
+      path('M16 47L57 -113L45 -103Z','#1983e5');
+      sparkle(-18,-97,45);
+      c.restore();
+    }
+    const u=t%2.23;
+    const impactX=w*.51, impactY=h*.66;
+    if (u<.74) {
+      const v=unit(u/.74)**2;
+      place(impactX,h*.05+v*h*.5,.19+1.82*v,-.26);
+      path('M-90 -142L-37 -198L64 -181L105 -77L0 101Z','#1987df',ink,6);
+      path('M-90 -142L14 -101L105 -77L0 101Z','#95fbff',white,4);
+      path('M0 101L14 -101L-37 -198L66 -176L105 -77Z','#e7ffff');
+      path('M0 101L72 -118L105 -77Z','#4964c9');
+      sparkle(16,-107,78); c.restore();
+    }
+    strike(impactX,impactY,u-.74,1.87);
+    for(const m of marks) {
+      const dt=age-m.born;
+      if(dt<.55) { c.save(); c.globalAlpha*=unit((.55-dt)*4); strike(m.x/scale,m.y/scale,dt,1.1); c.restore(); }
+    }
+  }
+
+  function justice(x:number,y:number,t:number,u:number,w:number,h:number) {
+    for(let i=0;i<7;i++) {
+      const px=((i*.382+t*.056)%1)*w;
+      const py=h*((i%2?.78:.25)+.18*sin(t*1.2+i));
+      halo(px,py,354,i%2?'#14ad806e':'#9867ff6e');
+      const end=i*w/6;
+      c.beginPath(); c.moveTo(x,y);
+      c.bezierCurveTo(px,py,end+77*sin(i+t),h*.78,end,h);
+      edge('#95ffdd54',16); edge('#aeffdf',2);
+    }
+    place(x,y+36+14*sin(t*2),(.28+.94*ease(t*1.42))*(1+.21*sin(unit((u-.4)*2.5)*Math.PI)),sin(t)*.09);
+    halo(0,0,302,'#58ffb3');
+    const bone=gradient(105,154,'#fff9c5','#c1ffe8','#74b5ad','#494579');
+    path('M-113 -14Q-170 -149 0 -153Q170 -149 113 -14L137 29L111 56L83 62L67 123Q0 161 -67 123L-83 62L-111 56L-137 29Z',bone,ink,8);
+    path('M-81 54L-47 67L0 55L50 67L82 54L59 104Q0 124 -60 104Z',ink);
+    for(const side of [-1,1]) {
+      c.save(); c.scale(side,1);
+      path('M11 -17Q45 -38 96 -53Q123 29 39 24Q18 26 11 -17ZM7 11L23 48L3 39Z',ink);
+      path('M20 -40L90 -64L45 -43ZM68 33L112 12L97 41L70 49Z','#4f5886');
+      oval(53,-7,9,13,'#46ffab'); sparkle(53,-7,25);
+      path('M89 32L117 23L84 46M72 -82L48 -73L51 -64L26 -58',undefined,ink,3);
+      c.restore();
+    }
+    for(let i=-3;i<=3;i++) {
+      place(i*18,77-Math.abs(i)*2,1,-i*.1);
+      path('M-9 -9H9V5Q8 19 -9 12Z',bone,ink,2); c.restore();
+    }
+    path('M-110 -79L-140 -203L-60 -129L0 -236L60 -129L140 -203L110 -79Q0 -106 -110 -79Z',gradient(150,0,'#b05a27','#ffe278','#fffad5','#e88e28','#fff49c'),ink,8);
+    path('M0 -195L29 -144L0 -107L-29 -144Z','#b12377',ink,4);
+    path('M0 -195L0 -143L-29 -144Z','#ffb5ef');
+    path('M-108 -90Q0 -121 108 -90',undefined,ink,5); sparkle(-3,-162,29);
+    c.restore();
+  }
+
+  function shadow(x:number,w:number,h:number,t:number,u:number,small:boolean) {
+    const progress=small ? ease(u*1.4) : 1-ease(u*1.6);
+    const horizon=h*(.72-.33*progress);
+    c.beginPath();
+    for(let i=-7;i<=7;i++) { c.moveTo(w*.5,horizon); c.lineTo(w*.5+w*i*.2,h); }
+    for(let i=1;i<=8;i++) {
+      const yy=horizon+(h-horizon)*(i/8)**2;
+      c.moveTo(0,yy); c.lineTo(w,yy);
+    }
+    edge('#c696ff73',3);
+    for(let i=0;i<30;i++) {
+      c.fillStyle=i%5===0?'#fff687':'#e6bef3';
+      c.fillRect(0,h*(.06+i*.03),i%5===0?65:36,4);
+    }
+    const top=h*(.17+.54*(1-progress)) + 10*sin(3*t);
+    c.beginPath(); c.moveTo(w*.04,h);
+    c.quadraticCurveTo(x+6,h*.4+top,x-173,top);
+    c.lineTo(x-97,top+44); c.lineTo(x+25,top-65); c.lineTo(x+61,top+35); c.lineTo(x+176,top-3);
+    c.quadraticCurveTo(x+47,h*.4+top,w*.96,h);
+    c.fillStyle='#110920'; c.fill(); edge('#d097ff',6);
+    place(x,top+121+5*sin(t*4),.92+.23*progress);
+    path('M-113 -43L-25 0Q-106 33 -113 -43ZM113 -43L25 0Q106 33 113 -43ZM-99 28Q0 66 99 28Q-14 137 -99 28Z','#fff658');
+    oval(-55,-7,9,11,ink); oval(55,-7,9,11,ink);
+    c.restore();
+    for(const side of [-1,1]) {
+      place(w*.5+side*w*(.34-.035*progress),h*.96,1.75-progress,side*.25); c.scale(side,1);
+      path('M-70 130L-66 0L-155 -90Q-163 -125 -136 -115L-71 -75L-94 -201Q-92 -226 -66 -212L-24 -108L-32 -249Q-15 -270 0 -249L18 -106L43 -227Q73 -241 73 -207L60 -88L101 -167Q133 -180 130 -143L100 -11L46 49L53 127Z',gradient(-118,116,'#feeacf','#ed9278','#af5172'),ink,7);
+      path('M-71 -75L-42 -29L-49 11M-31 -58L17 -38L62 -65M-37 23L21 4M-72 -153L-53 -161M-23 -187L-1 -190M49 -141L70 -140',undefined,'#70344f',4); c.restore();
+    }
+  }
+
+  function cardBurst(w:number,h:number,t:number,u:number,index:number) {
+    const hit=ease(u*2.1);
+    const yes=index===2;
+    if(egg==='darby_younger_yesno') {
+      for(let i=0;i<6;i++) {
+        const r=((i/6+t*.19)%1)*w*.77;
+        oval(w*.5,h*.5,r,r*.77,undefined,yes?'#67ffd1a7':'#ff296cba',2);
+      }
+      c.beginPath();
+      for(let i=0;i<w;i+=8) c.lineTo(i,h*.5+sin(i*4+t*9)*(17+125*Math.pow(cos(i*.016+t),8)));
+      edge('#1e143b',12); edge(yes?'#80ffe1':'#ff556c',6);
+    }
+    for(let i=0;i<12;i++) {
+      const a=(i+.35)*tau/12, z=(.08+.48*hit+.055*sin(t*1.4+i));
+      const px=w*(.5+cos(a)*z), py=h*(.5+sin(a)*z);
+      place(px,py,(.28+.79*hit)*(.58+.5*sin(i*8)**2),a+sin(t*1.5+i)*.37);
+      if(egg==='darby_chips') {
+        c.scale(.62+.37*cos(t+i),1);
+        oval(0,13,87,87,'#8e4128',ink,7);
+        oval(0,0,87,87,i%2?'#ad1a4e':'#1c3364',ink,7);
+        for(let n=0;n<12;n++){ c.rotate(tau/12); c.fillStyle='#fff7d3'; c.fillRect(-9,63,18,20); }
+        oval(0,0,56,56,gradient(10,63,'#ad612a','#fdea73',white,'#ffb42d'),ink,4);
+        path('M-29 -8Q-31 -42 0 -40Q33 -39 24 -11L19 2L26 4L17 12L13 25L-6 21L-4 39L-29 23L-17 9Z',ink);
+        sparkle(-32,-28,26);
+      } else if(egg==='steely_receipt') {
+        c.rotate(Math.PI/2);
+        path('M-68 12L-72 -79L61 -79L68 13L44 63L-36 66Z','#504385',ink,6);
+        path('M-68 -32H62L57 -4H-64Z','#ec9a36',ink,5);
+        for(let k=-2;k<2;k++) {
+          place(k*37+15,22,1,k*.09);
+          path('M-18 -20Q0 -32 18 -21V27L12 39H-16Z',gradient(0,37,white,'#89bcff','#6453ba'),ink,4); c.restore();
+        }
+        path('M-64 -18L1 1L7 18L-15 31L-62 20Z','#adc4fd',ink,5);
+      } else if(egg==='darby_younger_yesno') {
+        c.rotate(-a-.2);
+        c.textAlign='center'; c.font='italic 1000 80px Arial'; c.strokeStyle=ink; c.lineWidth=13;
+        c.fillStyle=yes?'#9cffdc':'#ff6565'; c.strokeText(yes?'YES!':'NO!',0,0); c.fillText(yes?'YES!':'NO!',0,0);
+      } else {
+        path('M-64 -93L56 -92Q36 -13 78 82L-48 94Q-81 42 -64 -93Z','#fff3c3',ink,5);
+        path('M-55 -77H43V-7H-53ZM-44 23L-7 22L2 73L-38 78ZM9 20L39 18L50 68L16 73Z',i%2?'#fb9143':'#ac76ff',ink,4);
+        path('M-32 -65L-9 -49L24 -67L8 -38L29 -18L-28 -22L-16 -36Z','#ffe739',ink,3);
+      }
+      c.restore();
+    }
+  }
+
+  return (w:number,h:number,age:number,cx:number,cy:number,marks:Mark[],action:{at:number; index:number}) => {
+    const scale=Math.min(w,h)/800;
+    c.scale(scale,scale);
+    w/=scale; h/=scale;
+    const x=cx/scale,y=cy/scale;
+    const t=reduced ? 1.03 : age;
+    const elapsed=reduced ? 1.03 : Math.max(0,age-(marks.at(-1)?.born ?? 0));
+    const cycle=elapsed%2.45;
+    const u=reduced ? 1.03 : Math.max(0,age-action.at);
+    const force=1+ease(t*3)*.4+sin(unit(cycle*1.7)*Math.PI);
+    c.save(); c.translate(w*.5,h*.5); c.beginPath();
+    for(let i=0;i<64;i++) {
+      c.rotate(2.4);
+      const r=205+sin(i*12+t*2)*94;
+      const far=Math.max(w,h);
+      c.moveTo(r,0); c.lineTo(far,force*9); c.lineTo(far,-force*9);
+    }
+    c.fillStyle=accent+'29'; c.fill(); c.restore();
+    switch (egg) {
+      case 'vanilla_void': abyss(x,y,t,elapsed); break;
+      case 'mariah_magnet': magnet(x,y,t,elapsed); break;
+      case 'jgeil_mirror': mirror(x,y,w,h,t,cycle); break;
+      case 'hol_horse_bullet': emperor(x,y,w,h,t,cycle,(marks.at(-1)?.born ?? 0) + Math.floor(elapsed/2.45)*2.45); break;
+      case 'ndoul_geb': water(x,y,w,h,t,cycle); break;
+      case 'pet_shop_icicles': ice(w,h,t,age,marks,scale); break;
+      case 'enyaba_fog': justice(x,y,t,cycle,w,h); break;
+      case 'alessi_sethan': shadow(x,w,h,t,u,!!action.index); break;
+      default: cardBurst(w,h,t,u,action.index);
+    }
+  };
+}
+
 
 export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayProps> = ({
   activeEgg, onPlayVoice, onClose,
@@ -121,6 +620,16 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
   const [atumIdx, setAtumIdx] = useState(2);
   const [thothIdx, setThothIdx] = useState(0);
   const [alessiShrunk, setAlessiShrunk] = useState(true);
+  const attack = attacks[activeEgg];
+  const showTag = attack || activeEgg==='dio_freeze' || activeEgg==='speedwagon_commentary';
+  const gameRef = useRef({time:0,index:0});
+  const gameStage = activeEgg==='darby_chips' ? raiseCount :
+    activeEgg==='alessi_sethan' ? Number(alessiShrunk) :
+    activeEgg==='darby_younger_yesno' ? atumIdx :
+    activeEgg==='boingo_thoth' ? thothIdx : Number(stamped);
+  useLayoutEffect(() => {
+    gameRef.current = {time:performance.now(),index:gameStage};
+  },[gameStage,press]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current!;
@@ -179,7 +688,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
   }, [activeEgg]);
 
   useEffect(() => {
-    if (!label && activeEgg !== 'alessi_sethan') return;
+    if (!label && !attack) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
@@ -191,7 +700,8 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
     const tStart = performance.now();
     let touched = false;
     let centerX = 0, centerY = 0;
-    const marks: {x: number; y: number; born: number}[] = [];
+    const marks: Mark[] = [];
+    const stage=attack && audienceStage(ctx,activeEgg,reduced);
     function resize() {
       if (!canvas || !ctx) return;
       W = canvas.clientWidth;
@@ -221,12 +731,11 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         marks.push({x,y,born: now()});
         if (marks.length > 8) marks.shift();
         if (activeEgg === 'hol_horse_bullet') {
-          bullet.x = x > W / 2 ? 28 : W - 28;
-          bullet.y = .8 * H;
-          bulletTrail.length = 0;
+
           jojoSound.playGunshot();
         } else if (tap && (!prev || now() - prev.born > .18)) {
-          if (activeEgg === 'kars_ultimate') jojoSound.playMetallicSlash();
+          if (activeEgg === 'kars_ultimate' || activeEgg === 'jgeil_mirror') jojoSound.playMetallicSlash();
+          if (activeEgg === 'mariah_magnet') jojoSound.playHamonCrackle();
           if (activeEgg === 'ndoul_geb') jojoSound.playWaterSlash();
           if (activeEgg === 'pet_shop_icicles') jojoSound.playIceShatter();
         }
@@ -242,23 +751,6 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
     };
     const count = (n: number) => Math.round(n * (window.innerWidth < 600 ? .56 : 1));
     // Seed particles once per activation.
-    const bullet = { x: 80, y: window.innerHeight * 0.5, vx: 8, vy: -2 };
-    const bulletTrail: { x: number; y: number }[] = [];
-    const icicles = Array.from({ length: activeEgg === "pet_shop_icicles" ? 18 : 0 }, (_, i) => ({
-      x: (i / 18) * window.innerWidth + Math.random() * 140,
-      y: -Math.random() * window.innerHeight,
-      len: 75 + Math.random() * 95,
-      w: 14 + Math.random() * 14,
-      speed: 11 + Math.random() * 10,
-    }));
-
-    const stars = Array.from({ length: activeEgg === "vanilla_void" ? count(220) : 0 }, () => ({
-      ang: Math.random() * Math.PI * 2,
-      rad: 80 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.72,
-      spd: 0.018 + Math.random() * 0.04,
-      size: 2 + Math.random() * 4.5,
-      col: ['#C084FC', '#FFFFFF', '#FF1F7A', '#FFD23F', '#7C3AED'][Math.floor(Math.random() * 5)],
-    }));
 
     const feathers = Array.from({ length: activeEgg === "kars_ultimate" ? count(42) : 0 }, () => ({
       x: Math.random() * window.innerWidth,
@@ -288,8 +780,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       drawFrostBranch(nx, ny, len * 0.68, ang - 0.48, depth - 1);
     };
 
-    const steer = ['vanilla_void','mariah_magnet','wamuu_sandstorm','kars_ultimate','stroheim_uv','ndoul_geb','enyaba_fog','esidisi_flame','alessi_sethan'].includes(activeEgg);
-    const shard = new Path2D('M-26 -34L28 -18L22 34L-28 22Z');
+    const steer = ['vanilla_void','mariah_magnet','wamuu_sandstorm','kars_ultimate','stroheim_uv','ndoul_geb','enyaba_fog','esidisi_flame','alessi_sethan','jgeil_mirror','hol_horse_bullet'].includes(activeEgg);
     const feather = new Path2D('M-30 0Q-16 -17 26 -3L13 -1L21 3L11 3L14 8Q-8 12 -30 0Z');
     const draw = (time: number) => {
       raf = 0;
@@ -312,131 +803,9 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
 
-      // 1. VANILLA ICE — CREAM BLACK HOLE ACCRETION DISK & MATTER SWALLOW!
-      if (activeEgg === 'vanilla_void') {
-        const bgAlpha = Math.min(0.94, t * 0.45);
-        ctx.fillStyle = `rgba(4, 1, 10, ${bgAlpha.toFixed(3)})`;
-        ctx.fillRect(0, 0, W, H);
-
-        // Spiraling sucked matter particles
-        for (const s of stars) {
-          s.ang += frames * s.spd * (1 + 240 / Math.max(40, s.rad));
-          s.rad -= frames * (3.4 + 320 / Math.max(50, s.rad) + pulse*14);
-          if (s.rad < 58) {
-            s.rad = Math.max(W, H) * 0.68;
-            s.ang = Math.random() * Math.PI * 2;
-          }
-          const px = cx + Math.cos(s.ang) * s.rad;
-          const py = cy + Math.sin(s.ang) * s.rad;
-          const tailX = cx + Math.cos(s.ang - 0.14) * (s.rad + 22);
-          const tailY = cy + Math.sin(s.ang - 0.14) * (s.rad + 22);
-          ctx.strokeStyle = s.col;
-          ctx.lineWidth = s.size * 0.7;
-          ctx.globalAlpha = Math.min(1, s.rad / 160);
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.lineTo(px, py);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-
-        // Glowing Purple-Magenta Accretion Halo
-        const haloR = (115 + Math.sin(t * 6) * 8 + pulse*32) * scale;
-        const rg = ctx.createRadialGradient(cx, cy, haloR * 0.7, cx, cy, haloR * 2.4);
-        rg.addColorStop(0, '#000000');
-        rg.addColorStop(0.32, 'rgba(168, 85, 247, 0.92)');
-        rg.addColorStop(0.58, 'rgba(255, 31, 122, 0.45)');
-        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(cx, cy, haloR * 2.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pitch-Black Event Horizon Sphere
-        ctx.fillStyle = '#000000';
-        ctx.strokeStyle = '#E9D5FF';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, haloR * 0.86, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // 2. MARIAH — BASTET ELECTRIC ARCS + DRAWN FLYING METAL OBJECTS!
-      else if (activeEgg === 'mariah_magnet') {
-        // Electric Cyan Magnetic Field Rings
-        ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy);
-        for (let r = 1; r <= 4; r++) {
-          const rad = ((r * 130 - t * 190) % 520 + 520) % 520;
-          ctx.strokeStyle = `rgba(56, 232, 255, ${(1 - rad / 520) * 0.75})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        // High-Voltage Jagged Lightning Arcs snapping to center
-        for (let a = 0; a < 8; a++) {
-          const ang = (a / 8) * Math.PI * 2 + t * 0.9;
-          ctx.strokeStyle = a % 2 === 0 ? '#38E8FF' : '#FF1F7A';
-          ctx.lineWidth = 3;
-          ctx.shadowColor = '#38E8FF';
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          for (let step = 1; step <= 6; step++) {
-            const dist = step * (58 + pulse*28);
-            const j = Math.sin(a*11 + step*5 + Math.floor(t*15)) * (16 + pulse*21);
-            ctx.lineTo(cx + Math.cos(ang) * dist + j, cy + Math.sin(ang) * dist + j);
-          }
-          ctx.stroke();
-        }
-        ctx.shadowBlur = 0;
-
-        // Drawn Vector Metallic Bolts / Wrenches / Gears pulled inward!
-        for (let i = 0; i < 14; i++) {
-          const ang = (i / 14) * Math.PI * 2 + t * 1.4;
-          const dist = 120 + ((i * 53 - t * 160) % 360 + 360) % 360;
-          const mx = cx + Math.cos(ang) * dist;
-          const my = cy + Math.sin(ang) * dist;
-          ctx.save();
-          ctx.translate(mx, my);
-          ctx.rotate(ang + t * 3);
-          ctx.fillStyle = '#CBD5E1';
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 2.5;
-          if (i % 3 === 0) {
-            // Wrench
-            ctx.fillRect(-20, -4, 40, 8);
-            ctx.strokeRect(-20, -4, 40, 8);
-            ctx.beginPath();
-            ctx.arc(-20, 0, 10, 0.5, Math.PI * 2 - 0.5);
-            ctx.fill();
-            ctx.stroke();
-          } else if (i % 3 === 1) {
-            // Hex Nut
-            ctx.beginPath();
-            for (let k = 0; k < 6; k++) {
-              const ka = (k / 6) * Math.PI * 2;
-              const px = Math.cos(ka) * 13;
-              const py = Math.sin(ka) * 13;
-              if (k === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-          } else {
-            // Steel Magnet U-bar
-            ctx.fillStyle = '#EF4444';
-            ctx.beginPath();
-            ctx.moveTo(-14,-15); ctx.lineTo(-14,1); ctx.arc(0,1,14,Math.PI,0,true);
-            ctx.lineTo(14,-15); ctx.lineTo(5,-15); ctx.arc(0,1,5,0,Math.PI);
-            ctx.lineTo(-5,-15); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#f1f4ff';
-            ctx.fillRect(-13,-14,7,7); ctx.fillRect(6,-14,7,7);
-          }
-          ctx.restore();
-        }
+      if (stage) {
+        const {time: changed,index} = gameRef.current;
+        stage(W,H,age,cx,cy,marks,{at:Math.max(0,(changed-tStart)/1000),index});
       }
 
       // 3. DIO PART 1 — RECURSIVE FRACTAL FROST GROWTH FROM ALL 4 CORNERS!
@@ -529,55 +898,6 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         }
       }
 
-      // 6. J. GEIL — FLOATING MIRROR SHARDS + LASER RICOCHET + GOLD COIN!
-      else if (activeEgg === 'jgeil_mirror') {
-        const mirrors = [
-          [W * 0.14, H * 0.25],
-          [W * 0.84, H * 0.18],
-          [W * 0.22, H * 0.78],
-          [W * 0.82, H * 0.76],
-          [W * 0.5, H * 0.16],
-          [touched ? dest.x : W * .5, touched ? dest.y : H * .52],
-        ];
-        // Draw floating mirror shards
-        for (const [mx, my] of mirrors) {
-          ctx.save();
-          ctx.translate(mx, my);
-          ctx.rotate(0.35);
-          ctx.fillStyle = 'rgba(224, 247, 255, 0.85)';
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 3;
-          ctx.scale(scale,scale);ctx.fill(shard);ctx.stroke(shard);
-          ctx.clip(shard); ctx.fillStyle = '#ffffff';
-          ctx.rotate(.4);ctx.fillRect(-10,-44,10,90);ctx.fillRect(8,-44,3,90);
-          ctx.restore();
-        }
-        // High-speed golden light beam ricocheting between mirrors!
-        const phase = (t * 4) % (mirrors.length - 1);
-        const segIdx = Math.floor(phase);
-        ctx.strokeStyle = '#FFD23F';
-        ctx.shadowColor = '#FFD23F';
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        for (let i = 0; i <= segIdx + 1; i++) {
-          const [mx, my] = mirrors[i];
-          if (i === 0) ctx.moveTo(mx, my);
-          else if (i===segIdx+1) {
-            const [x0,y0]=mirrors[i-1];
-            ctx.lineTo(x0+(mx-x0)*(phase-segIdx),y0+(my-y0)*(phase-segIdx));
-          } else ctx.lineTo(mx,my);
-        }
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.lineWidth=2;ctx.strokeStyle='#fffde2';ctx.stroke();
-        const [x,y]=mirrors[mirrors.length-1];
-        ctx.translate(x,y);ctx.rotate(.24);ctx.scale(.22+.78*Math.abs(Math.cos(4*t)),1);
-        ctx.fillStyle='#ffa522';ctx.strokeStyle='#23152a';ctx.lineWidth=3;
-        ctx.beginPath();ctx.arc(0,0,26,0,2*Math.PI);ctx.fill();ctx.stroke();
-        ctx.strokeStyle='#fff797';ctx.beginPath();ctx.arc(0,0,19,0,2*Math.PI);ctx.stroke();
-        ctx.fillStyle='#fff797';ctx.fillRect(-3,-13,6,26);
-      }
 
       // 7. ESIDISI — 500°C BOILING BLOOD -> WATERFALL TEARS!
       else if (activeEgg === 'esidisi_flame') {
@@ -659,231 +979,6 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         }
       }
 
-      // 9. HOL HORSE — THE EMPEROR CURVING TRACKING BULLET (Tracks Mouse/Touch!)
-      else if (activeEgg === 'hol_horse_bullet') {
-        const tx = pointerRef.current.x;
-        const ty = pointerRef.current.y;
-        const dx = tx - bullet.x;
-        const dy = ty - bullet.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const desiredVx = (dx / dist) * 14;
-        const desiredVy = (dy / dist) * 14;
-        bullet.vx += (desiredVx - bullet.vx) * (1-Math.pow(.9,frames));
-        bullet.vy += (desiredVy - bullet.vy) * (1-Math.pow(.9,frames));
-        bullet.x += frames*bullet.vx;
-        bullet.y += frames*bullet.vy;
-        bulletTrail.push({ x: bullet.x, y: bullet.y });
-        if (bulletTrail.length > 42) bulletTrail.shift();
-
-        // Target reticle at cursor
-        ctx.save();
-        ctx.strokeStyle = '#FF1F7A';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(tx, ty, 22 + Math.sin(t * 8) * 4, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(tx - 30, ty); ctx.lineTo(tx + 30, ty);
-        ctx.moveTo(tx, ty - 30); ctx.lineTo(tx, ty + 30);
-        ctx.stroke();
-        ctx.restore();
-
-        // Golden-Cyan Spiral Energy Ribbon Trail
-        if (bulletTrail.length > 2) {
-          ctx.save();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = 'rgba(56, 224, 255, 0.55)';
-          ctx.lineWidth = 12;
-          ctx.beginPath();
-          bulletTrail.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-          ctx.stroke();
-          ctx.strokeStyle = '#FFD23F';
-          ctx.lineWidth = 5;
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Rotating Emperor Brass Bullet
-        const ang = Math.atan2(bullet.vy, bullet.vx);
-        ctx.save();
-        ctx.translate(bullet.x, bullet.y);
-        ctx.rotate(ang);
-        ctx.fillStyle = '#FFF099';
-        ctx.strokeStyle = '#12101A';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(-18, 0, 6, 18, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 10. N'DOUL — GEB DESERT SONAR & HIGH-PRESSURE WATER CLAW SLASH!
-      else if (activeEgg === 'ndoul_geb') {
-        // Golden Sahara sand horizon haze
-        const sandG = ctx.createLinearGradient(0, H * 0.65, 0, H);
-        sandG.addColorStop(0, 'rgba(234, 179, 8, 0)');
-        sandG.addColorStop(1, 'rgba(217, 119, 6, 0.45)');
-        ctx.fillStyle = sandG;
-        ctx.fillRect(0, H * 0.65, W, H * 0.35);
-
-        // Expanding Desert Sound-Detection Sonar Rings
-        for (let i = 0; i < 4; i++) {
-          const r = ((t * 180 + i * 110) % 440) + 20;
-          const a = Math.max(0, 1 - r / 460);
-          ctx.strokeStyle = `rgba(56, 224, 255, ${(a * 0.7).toFixed(3)})`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(cx, H * 0.86, r * 1.4, r * 0.25, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        // Surging Aquamarine Geb Water-Claw Arc slashing across viewport!
-        const sweepX = touched ? cx+Math.sin(t*4)*16 : ((t*420)%(W+300))-150;
-        const gGrad = ctx.createLinearGradient(sweepX - 80, H * 0.25, sweepX + 120, H);
-        gGrad.addColorStop(0, '#FFFFFF');
-        gGrad.addColorStop(0.4, '#42E8FF');
-        gGrad.addColorStop(1, '#0284C7');
-        ctx.save();
-        ctx.fillStyle = gGrad;
-        ctx.strokeStyle = '#075985';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(sweepX - 90, H);
-        ctx.bezierCurveTo(sweepX - 40, H * 0.62, sweepX + 60, H * 0.48, sweepX + 10, H * 0.28);
-        ctx.lineTo(sweepX + 55, H * 0.16);
-        ctx.lineTo(sweepX + 42, H * 0.28);
-        ctx.lineTo(sweepX + 95, H * 0.20);
-        ctx.lineTo(sweepX + 62, H * 0.34);
-        ctx.lineTo(sweepX + 110, H * 0.32);
-        ctx.lineTo(sweepX + 65, H * 0.42);
-        ctx.bezierCurveTo(sweepX + 105, H * 0.64, sweepX + 35, H * 0.84, sweepX + 30, H);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 11. PET SHOP — HORUS GIANT FACETED ICICLE RAIN & BLIZZARD!
-      else if (activeEgg === 'pet_shop_icicles') {
-        ctx.fillStyle = 'rgba(14, 116, 178, 0.22)';
-        ctx.fillRect(0, 0, W, H);
-        for (const ic of icicles) {
-          ic.y += ic.speed * frames;
-          ic.x += ic.speed * .28 * frames;
-          if (marks.some(m => age-m.born<.35 && Math.hypot(ic.x-m.x,ic.y-m.y)<96)) ic.y = H + ic.len + 1;
-          if (ic.y > H + ic.len) {
-            ic.y = -ic.len - Math.random() * 120;
-            ic.x = Math.random() * (W + 200) - 180;
-          }
-          ctx.save();
-          ctx.translate(ic.x, ic.y);
-          ctx.rotate(-0.26);
-          const ig = ctx.createLinearGradient(-ic.w, 0, ic.w, 0);
-          ig.addColorStop(0, '#FFFFFF');
-          ig.addColorStop(0.5, '#7DE8FF');
-          ig.addColorStop(1, '#0284C7');
-          ctx.fillStyle = ig;
-          ctx.strokeStyle = '#082F49';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(0, -ic.len * 0.38);
-          ctx.lineTo(ic.w, 0);
-          ctx.lineTo(0, ic.len * 0.65);
-          ctx.lineTo(-ic.w, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // 12. ENYABA — JUSTICE TOXIC VIOLET-EMERALD FOG & CROWNED SKULL!
-      else if (activeEgg === 'enyaba_fog') {
-        ctx.fillStyle = 'rgba(26, 10, 42, 0.48)';
-        ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 12; i++) {
-          const fx = ((i * 210 + t * (28 + (i % 3) * 14)) % (W + 360)) - 180;
-          const fy = (i % 2 === 0 ? H * 0.22 : H * 0.78) + Math.sin(t * 1.4 + i) * 45;
-          const fr = 150 + (i % 4) * 45;
-          const fg = ctx.createRadialGradient(fx, fy, 10, fx, fy, fr);
-          fg.addColorStop(0, i % 2 === 0 ? 'rgba(94, 42, 132, 0.58)' : 'rgba(16, 128, 96, 0.52)');
-          fg.addColorStop(1, 'rgba(16, 8, 28, 0)');
-          ctx.fillStyle = fg;
-          ctx.beginPath();
-          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // Looming Justice Crowned Fog Skull at center-top!
-        ctx.save();
-        ctx.translate(cx, cy - 10 + Math.sin(t * 2.2) * 14);
-        ctx.scale(scale,scale);
-        ctx.globalAlpha = 0.75;
-        ctx.fillStyle = '#B4F2D4';
-        ctx.strokeStyle = '#12081F';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 74, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillRect(-38, 42, 76, 38);
-        ctx.strokeRect(-38, 42, 76, 38);
-        // Spiked Gothic Crown
-        ctx.fillStyle = '#F5D05A';
-        ctx.beginPath();
-        ctx.moveTo(-64, -54); ctx.lineTo(-74, -124); ctx.lineTo(-28, -74);
-        ctx.lineTo(0, -142); ctx.lineTo(28, -74); ctx.lineTo(74, -124); ctx.lineTo(64, -54);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Glowing emerald eyes
-        ctx.fillStyle = '#12081F';
-        ctx.beginPath(); ctx.ellipse(-28, -4, 20, 15, 0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(28, -4, 20, 15, -0.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#00FF9D';
-        ctx.beginPath(); ctx.arc(-28, -4, 7, 0, Math.PI * 2); ctx.moveTo(35,-4);ctx.arc(28, -4, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      // 13. ALESSI — SETHAN CREEPING LIVING SHADOW WITH GLOWING EYES!
-      else if (activeEgg === 'alessi_sethan') {
-        const rise = Math.min(H * 0.42, H * 0.14 + (t * 95));
-        ctx.save();
-        ctx.fillStyle = 'rgba(10, 6, 20, 0.92)';
-        ctx.strokeStyle = '#A855F7';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(0, H);
-        ctx.lineTo(0, H - rise * 0.6);
-        for (let x = 0; x <= W; x += 65) {
-          const spike = Math.sin(x * 0.02 + t * 4) * 32 + (x % 130 === 0 ? -48 : 0);
-          ctx.lineTo(x, H - rise + spike);
-        }
-        ctx.lineTo(W, H);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Giant Sinister Glowing Sethan Eyes & Grin inside rising shadow!
-        const sy = H - rise * .57 - 18;
-        ctx.fillStyle = '#FFF470';
-        ctx.beginPath(); ctx.ellipse(cx - 58, sy - 18, 28, 16, 0.24, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(cx + 58, sy - 18, 28, 16, -0.24, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0D061A';
-        ctx.beginPath(); ctx.arc(cx - 52, sy - 18, 7, 0, Math.PI * 2); ctx.moveTo(cx+59,sy-18);ctx.arc(cx + 52, sy - 18, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFF470';
-        ctx.beginPath();
-        ctx.moveTo(cx - 75, sy + 20);
-        ctx.quadraticCurveTo(cx, sy + 72, cx + 75, sy + 20);
-        ctx.quadraticCurveTo(cx, sy + 36, cx - 75, sy + 20);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
 
       ctx.restore();
 
@@ -942,7 +1037,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       canvas.removeEventListener('pointerdown', input);
       document.removeEventListener('visibilitychange', visibility);
     };
-  }, [activeEgg, label]);
+  }, [activeEgg, label, attack]);
 
   const handleClose = () => {
     if (activeEgg === 'vanilla_void') {
@@ -955,15 +1050,16 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
 
   const title = activeEgg==='esidisi_flame'
     ? {boil:'怪焰王大车轮！！',cry:'呜哇哇哇气死我了！！',calm:'呼……冷静下来了！'}[esidisiPhase]
-    : voidSwallowed ? '整个网页已被吞入暗黑空间！' : label?.title;
+    : voidSwallowed ? '你被吞进暗黑空间！' : label?.title;
   const commentary = activeEgg === 'speedwagon_commentary';
   return (
-    <dialog ref={dialogRef} data-egg={activeEgg}
+    <dialog ref={dialogRef} data-egg={activeEgg} data-audience={attack ? '' : undefined}
       className={`legacy-egg ${label ? 'legacy-egg--field' : 'legacy-egg--card'}`}
       aria-label={label?.name ?? '角色彩蛋'}
       onCancel={event => { event.preventDefault(); handleClose(); }}
-      style={{'--egg-accent':label?.ink ?? '#ffd23f'} as React.CSSProperties}>
-      {(label || activeEgg==='alessi_sethan') && <canvas aria-hidden ref={canvasRef} />}
+      style={{'--egg-accent':attack?.[0] ?? label?.ink ?? '#ffd23f','--egg-paint':attack?.[1]} as React.CSSProperties}>
+      {(label || attack) && <canvas aria-hidden ref={canvasRef} />}
+      {attack && <div className="egg-sfx" key={`${gameStage}-${press}`} aria-hidden>{attack[2]}</div>}
       {label && (
         <div className="egg-sign" aria-live="polite">
           <span>{label.name}</span>
@@ -975,33 +1071,23 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       {/* D'ARBY INTERACTIVE 3D SOUL POKER CHIPS PSYCHOLOGICAL DUEL */}
       {activeEgg === 'darby_chips' && (
         <div className="flex h-full w-full items-center justify-center">
-          {Array.from({ length: 14 }).map((_, i) => (
-            <div
-              key={i}
-              aria-hidden className="egg-chip absolute flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-[#FFD23F] font-serif text-xs font-black text-black shadow-[4px_4px_0_#000]"
-              style={{
-                left: `${7 + ((i * 7.2) % 86)}%`,
-                top: `${10 + ((i * 21) % 72)}%`,
-                animation: `eggChipSpin ${1.6 + (i % 3) * 0.5}s linear infinite`,
-              }}
-            >
-              SOUL
-            </div>
-          ))}
-          <div className="pointer-events-auto manga-box-lg max-w-md rotate-[-2deg] bg-[#FFF9E8] p-5 text-center text-black">
+          <div className="pointer-events-auto manga-box-lg w-full rotate-[-2deg] bg-[#FFF9E8] p-5 text-center text-black">
             <img
-              src="./stills/darby_elder_1.webp"
+              src={raiseCount>=4 ? './stills/darby_elder_hd2.webp' : './stills/darby_elder_hd1.webp'}
               alt="D'Arby"
-              className={`mx-auto mb-3 h-36 w-full border-[3px] border-black object-cover ${raiseCount >= 4 ? 'animate-ora-shake' : ''}`}
+              className="mx-auto mb-3 w-full border-[3px] border-black object-cover"
             />
-            <div className="text-xs font-black tracking-widest text-[#9333EA]">OSIRIS · 终极心理梭哈</div>
-            <div className="araki-title mt-1 text-4xl text-[#FFD23F]">
-              {raiseCount >= 4 ? 'R-R-R-RAISE?!' : 'GOOD!'}
+            <div className="egg-ledge">你的灵魂筹码</div>
+            <div className="egg-stakes" key={raiseCount} aria-hidden>
+              {[1,2,3,4].map(n=><i key={n} data-bet={n<=raiseCount}>魂</i>)}
+            </div>
+            <div key={'raise'+raiseCount} className="egg-verdict araki-title text-4xl text-[#a90a44]">
+              {raiseCount >= 4 ? '我……我弃牌！' : ['','GOOD!','再加一枚？','还要加注？！'][raiseCount]}
             </div>
             <p aria-live="polite" className="mt-1.5 text-sm font-black">
               {raiseCount >= 4
-                ? '「连你母亲的灵魂都要加注？！达比心理防线彻底崩溃！」'
-                : `已加注 ${raiseCount} 枚灵魂筹码 — 继续施压击溃达比！`}
+                ? '你没翻牌，达比的手却抖得连牌都握不住了。'
+                : `你押上了 ${raiseCount} 枚筹码。敢押到最后一枚吗？`}
             </p>
             <button
               type="button"
@@ -1012,7 +1098,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
               }}
               className="manga-btn mt-3 bg-[#FF1F7A] px-5 py-2 text-sm font-black text-white"
             >
-              {raiseCount>=4 ? '再赌一轮' : `再加注！ RAISE (×${raiseCount})`}
+              {raiseCount>=4 ? '再赌一轮' : '再押一枚灵魂筹码'}
             </button>
           </div>
         </div>
@@ -1023,12 +1109,14 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         <div className="flex h-full w-full items-center justify-center">
           <div className="pointer-events-auto manga-box-lg relative w-88 rotate-[2deg] egg-paper bg-[#FFFDF6] p-5 font-mono text-black">
             <div className="mb-2 border-b-4 border-dashed border-black pb-2 text-center">
-              <div className="text-xl font-black">三页半欧拉 · 实时小票</div>
+              <div className="egg-ledge">STAR PLATINUM</div>
+              <div className="text-xl font-black">你的欧拉收据</div>
+              <div className="egg-barcode" aria-hidden/>
             </div>
             <div className="space-y-1.5 text-xs font-bold">
-              {RECEIPT_LINES.slice(0, receiptStep).map((line, idx) => (
-                <div key={idx} className="border-b border-black/10 pb-1">
-                  {line}
+              {RECEIPT_LINES.map((line, idx) => (
+                <div key={idx} className="egg-print" style={{visibility:idx<receiptStep?'visible':'hidden'}}>
+                  {idx<receiptStep ? <span>{line}</span> : line}
                 </div>
               ))}
             </div>
@@ -1036,7 +1124,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
               <button type="button" className="egg-stamp" data-stamped={stamped}
                 onClick={() => { setStamped(true); jojoSound.playCameraFlash(); }}
                 disabled={stamped}>
-                {stamped ? '欧拉！欠账结清' : '点按盖上欧拉拳印'}
+                {stamped ? '欧拉！已结清' : '点按签收 · 盖上拳印'}
               </button>
             )}
           </div>
@@ -1069,11 +1157,15 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         <div className="flex h-full w-full items-center justify-center p-4">
           <div className="pointer-events-auto manga-box-lg w-full max-w-md bg-[#ECFDF5] p-4 sm:p-5 text-center text-black">
             <img
-              src="./stills/darby_younger_2.webp"
+              src={atumIdx===2 ? './stills/darby_younger_hd1.webp' : './stills/darby_younger_hd2.webp'}
               alt="Terence D'Arby Atum"
               className="mx-auto mb-3 h-36 sm:h-40 w-full border-[3px] border-black object-cover"
             />
-            <div className="text-xs font-black tracking-widest text-[#059669]">ATUM · 亚图姆神灵魂问答</div>
+            <div className="egg-ledge">亚图姆神正在读你的灵魂</div>
+            <div className="egg-wave" aria-hidden key={'wave'+press}
+               style={{color:atumIdx===2 ? '#05774f':'#d61943'}}>
+               {Array.from({length:54},(_,i)=><i key={i} style={{height:(16+Math.abs(sin(i*4+atumIdx))**4*83)+'%',animationDelay:i*-.032+'s'}}/>)}
+            </div>
             <div
               key={press} aria-live="polite" className={`egg-verdict araki-title mt-1 text-4xl sm:text-5xl ${
                 ATUM_QUESTIONS[atumIdx].answer === 'YES' ? 'text-[#059669]' : 'text-[#E11D48]'
@@ -1098,7 +1190,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
                     atumIdx === idx ? 'bg-[#FFD23F] text-black' : 'bg-white text-black hover:bg-[#D1FAE5]'
                   }`}
                 >
-                  发问 {idx + 1}：{item.q}
+                  {idx+1}　{item.q}
                 </button>
               ))}
             </div>
@@ -1121,11 +1213,21 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
                 {THOTH_PAGES[thothIdx].stamp}
               </span>
             </div>
-            <img
-              src={thothIdx === 0 ? './stills/boingo_oingo_2.webp' : './stills/boingo_oingo_1.webp'}
-              alt="Thoth Manga"
-              className="mb-3 h-40 w-full border-[3px] border-black object-cover"
-            />
+            <div className="egg-scene" key={'art'+thothIdx}>
+              <img src={thothIdx===1 ? './stills/hol_horse_hd1.webp' : thothIdx===0 ? './stills/boingo_oingo_hd2.webp' : './stills/boingo_oingo_hd1.webp'}
+                alt="" className="w-full object-cover"/>
+              <svg viewBox="0 0 150 150" aria-hidden stroke="#1d0e2d" strokeWidth="5" strokeLinejoin="round">
+                {thothIdx===0 ? <>
+                  <circle cx="76" cy="88" r="47" fill="#ff9418"/>
+                  <path d="M75 43Q23 40 34 20Q62 13 75 43Q85 4 114 17Q115 39 75 43Z" fill="#75de73"/>
+                  <path d="M48 79L68 87M104 79L84 87M49 101Q76 135 102 101Q78 114 49 101Z" fill="white"/>
+                </> : thothIdx===1 ? <>
+                  <circle cx="79" cy="76" r="51" fill="#61dcea"/>
+                  <circle cx="79" cy="76" r="43" fill="#fffcdb"/>
+                  <path d="M68 46L79 76L93 42M79 34V40M79 112V118M42 76H49M111 76H118" fill="none"/>
+                </> : <path d="M80 16L91 58L130 22L112 66L145 80L114 91L131 134L88 112L77 145L61 106L22 127L37 88L7 73L46 62L27 17L67 56Z" fill="#ffdb3f"/>}
+              </svg>
+            </div>
             <div key={thothIdx} aria-live="polite" className="egg-flip araki-title text-2xl sm:text-3xl text-[#12091F]">{THOTH_PAGES[thothIdx].title}</div>
             <p className="mt-1.5 text-xs sm:text-sm font-bold leading-relaxed text-[#3B2C52]">
               {THOTH_PAGES[thothIdx].caption}
@@ -1138,7 +1240,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
               }}
               className="manga-btn mt-4 w-full bg-[#FF8A1F] py-2.5 text-sm font-black text-black"
             >
-              翻阅下一页「托托神」绝对预言！({thothIdx + 1}/{THOTH_PAGES.length})
+              {thothIdx===2 ? '再看一遍你的预言' : '翻开下一页预言　→'}
             </button>
           </div>
         </div>
@@ -1148,18 +1250,13 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       {activeEgg === 'alessi_sethan' && (
         <div className="flex h-full w-full items-center justify-center p-4">
           <div
-            className="pointer-events-auto manga-box-lg bg-[#2E1065] p-5 text-center text-white transition-transform duration-500"
-            style={{ transform: alessiShrunk ? 'scale(0.8) rotate(-3deg)' : 'scale(1) rotate(0deg)' }}
+            className="pointer-events-auto manga-box-lg egg-shadow bg-[#2E1065] p-5 text-center text-white"
+            data-small={alessiShrunk}
           >
-            <div className="text-xs font-black tracking-widest text-[#FFF470]">SETHAN · 赛特神暗影幼化</div>
-            <div className="araki-title mt-1 text-3xl sm:text-4xl text-[#FFF470]">
-              {alessiShrunk ? 'えらいね〜！已幼化至 7 岁！' : '已挣脱赛特神暗影！'}
+            <div className="egg-ledge">赛特神 · 你的视线高度</div>
+            <div key={String(alessiShrunk)} className="egg-verdict araki-title mt-1 text-[#FFF470]">
+              {alessiShrunk ? '你缩回了 7 岁！' : '你恢复原样了！'}
             </div>
-            <p className="mt-1.5 text-xs sm:text-sm font-bold text-purple-200">
-              {alessiShrunk
-                ? '一旦踩入阿雷西的暗影，短短数秒就会瞬间退化成稚嫩幼童！'
-                : '「白金之星哪怕变成小孩也能一拳把你揍飞！」'}
-            </p>
             <button
               type="button"
               onClick={() => {
@@ -1168,7 +1265,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
               }}
               className="manga-btn mt-3 bg-[#FFD23F] px-5 py-2 text-xs sm:text-sm font-black text-black"
             >
-              {alessiShrunk ? '挣脱暗影 · 恢复原本大小！' : '再次踩入赛特神暗影！'}
+              {alessiShrunk ? '挣脱脚下的暗影！' : '再踩一次暗影'}
             </button>
           </div>
         </div>
@@ -1189,6 +1286,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
           <X/>{activeEgg==='vanilla_void' ? '吐出网页' : '关闭彩蛋特效'}
         </button>
       </footer>
+      {showTag && <CasterTag egg={activeEgg}/>}
     </dialog>
   );
 }

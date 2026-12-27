@@ -15,6 +15,14 @@
 
 在搜索框输入中、日、英文角色名、替身或塔罗牌名。用左右箭头在当前筛选范围内翻页。点击立绘或彩蛋按钮，试试连续点击康一的觉醒切换、吉良的倒计时和重清的零钱累加。部分波纹角色还支持长按。点击剧照可放大，左右滑动或按方向键切换，按 Esc 返回。
 
+### 观众视角彩蛋
+
+第一部、第三部和第四部的 39 张卡把你眼前的屏幕当成能力作用的位置，角色特写留在画面一侧。
+
+- 第一部可以长按乔纳森的立绘发动波纹，或观察齐贝林的波纹穿过青蛙后如何击碎石板。
+- 第三部可以连点承太郎的立绘出拳，拖动准星射击，或在达比的牌桌上加注。
+- 第四部的疯狂钻石只修复镜头前的碎玻璃。玉美的心锁可以再点一次挣脱。吉良设置炸弹后，在倒计时结束前再次点击就能提前引爆。
+
 ## 运行和验证
 
 ```sh
@@ -39,4 +47,4 @@ npm run preview -- --host 127.0.0.1
 - `python scripts/draw_p12.py`、`python scripts/draw_p3.py`、`node scripts/draw_p4.cjs` 分别重绘第一、二部人物，第三部人物，以及第四部人物和两部的独立替身。运行会重写相应 SVG。第四部原始绘图函数在 `scripts/morioh`。
 - `src/data/characters.ts` 合并旧卡、第四部资料与补充互动。第四部角色配置集中于 `src/data/morioh.ts`。替身参数参考 [Stand Eyecatches](https://jojowiki.com/Stand_Eyecatches)。
 - `scripts/stills34.py` 记录第三、四部的选帧和裁剪范围。重新提取需要本地片源、FFmpeg 和 Python，片源根目录可通过 `JOJO_SOURCE` 指定。正常开发与构建直接读取现成的 WebP 和语音，均无需原视频。
-- `src/components/AbilityStage.tsx` 管理双人构图、形态切换和局部互动。全屏彩蛋在 `src/components/effects`，卡墙样式在 `src/archive.css`。
+- `src/components/AbilityStage.tsx` 管理双人构图、形态切换和局部互动。全屏彩蛋在 `src/components/effects` 和 `src/components/morioh`，卡墙样式在 `src/archive.css`。

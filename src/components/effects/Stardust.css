@@ -1,0 +1,99 @@
+.sd-field {
+  --sd-tint: #71e9ff;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, color-mix(in srgb,var(--sd-tint) 26%,#100b297a),#10091fdb 88%);
+  animation: sd-arrival .23s ease-out both;
+}
+.sd-field::before,.sd-field::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(#05051acf 21%,transparent 24%) 0 0/6px 6px;
+  mask-image:radial-gradient(ellipse,#0004,#000);
+}
+.sd-field::after {
+  background:repeating-conic-gradient(from 19deg,var(--sd-tint) 0 .24deg,transparent .39deg 4.4deg,#fff8 4.45deg 4.5deg,transparent 4.6deg 9.7deg);
+  opacity:.68;
+  mask-image:radial-gradient(ellipse,transparent 20%,#000);
+}
+.sd-field.fire{--sd-tint:#ff5219}
+.sd-field.vines{--sd-tint:#bb44ff}
+.sd-field.emerald{--sd-tint:#03ce91}
+.sd-field.sand{--sd-tint:#ef9e37;animation:sd-dust 2.1s both}
+.sd-field.gold{--sd-tint:#ffcf44}
+.sd-field.gold::after { opacity:.33 }
+.sd-impact,.sd-impact i,.sd-hit-ring {
+  position:absolute;
+  pointer-events:none;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.sd-impact { color:#bcfbff;animation:sd-break .55s ease-out both }
+.sd-impact i {
+  background:currentColor;
+  clip-path:polygon(50% 50%,60% 46%,67% 47%,81% 35%,68% 47%,86% 46%,100% 52%,86% 46.4%,67% 47.8%,61% 47%,64% 49%);
+}
+.sd-hit-ring {
+  border:4px solid currentColor;
+  border-radius:50%;
+  box-shadow:0 0 0 3px #fff7,inset 0 0 12px currentColor;
+  animation:sd-wave .62s ease-out both;
+}
+.sd-streak {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:min(115vmin,92vw);
+  aspect-ratio:1;
+  pointer-events:none;
+}
+.sd-orafist {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:min(52vmin,410px); animation:sd-strike .48s both;
+}
+.sd-weapon {
+  position:absolute;top:50%;left:50%;translate:-50% -50%;
+  width:100%;height:100%;overflow:visible;
+  animation:sd-thrust 2.2s infinite both;
+}
+.sd-shard {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:clamp(150px,27vmin,340px);overflow:visible;
+}
+.sd-held {animation:sd-halt .42s cubic-bezier(.2,.9,.3,1) both}
+.sd-unwind {animation:sd-away .34s cubic-bezier(.55,.01,.9,.42) both}
+.sd-press {
+  position:absolute;top:16%;left:50%;translate:-50% -50%;
+  width:min(42vmin,75vw);animation:sd-press .65s cubic-bezier(.49,.04,.53,1) both;
+}
+@keyframes sd-arrival{from{opacity:0}to{opacity:1}}
+@keyframes sd-dust{0%,100%{opacity:0}15%,72%{opacity:.95}}
+@keyframes sd-break{0%,10%{scale:.05;opacity:0}27%,59%{scale:1;opacity:1}100%{scale:1.24;opacity:0}}
+@keyframes sd-wave{0%{scale:.13;opacity:0}24%{opacity:1}100%{scale:1.4;opacity:0}}
+@keyframes sd-strike{0%{transform:scale(.05) rotate(15deg);opacity:.2}29%{transform:scale(1.07) rotate(-3deg);opacity:1}44%{transform:scale(.9)}75%,100%{transform:scale(1.42);opacity:0}}
+@keyframes sd-thrust{0%,53%,100%{transform:scale(.01) translate(-27%,-15%);opacity:0}11%{opacity:1}18%{transform:scale(1.12)}25%{transform:scale(.98)}38%{opacity:1}50%{transform:scale(2);opacity:0}}
+@keyframes sd-halt{0%{transform:scale(.06);opacity:0}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes sd-away{from{transform:scale(1)}to{transform:scale(4.8);opacity:0}}
+@keyframes sd-press{0%{transform:translateY(-120%) scale(.2) rotate(-18deg)}71%{transform:translateY(30%) scale(1.1)}100%{transform:translateY(20%) scale(1) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce) {
+  .sd-field,.sd-held,.sd-press {animation:none}
+  .sd-impact,.sd-hit-ring,.sd-orafist,.sd-weapon,.sd-unwind{animation:none;opacity:.35}
+}
+
+.sd-gum {position:absolute;inset:0;width:100%;animation:sd-gum 2.1s both}
+@keyframes sd-gum{
+  0%,14%{transform:scale(.04) rotate(-210deg);opacity:0}
+  32%{transform:scale(1.16) rotate(-15deg);opacity:1}
+  43%,68%{transform:scale(.91) rotate(-8deg);opacity:1}
+  94%,100%{transform:scale(.01) rotate(180deg);opacity:0}
+}
+.sd-thorns {animation:sd-knot .83s both;transform-origin:center}
+@keyframes sd-knot{
+  0%{transform:scale(.4) translateX(-280%)}70%{transform:translateY(40px) scale(1.04)}
+  100%{transform:translateY(-15px)}
+}
+@media(prefers-reduced-motion:reduce){.sd-thorns,.sd-gum{animation:none}}
+.sd-field.sd-ora{animation:sd-fade .55s both}
+@keyframes sd-fade{0%,100%{opacity:.2}35%{opacity:.84}}

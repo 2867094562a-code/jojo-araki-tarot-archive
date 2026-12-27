@@ -1,0 +1,38 @@
+.caster-tag,.caster-tag *,.vampire-frost,.vampire-frost *,.spw-mic,.spw-mic *{pointer-events:none!important;user-select:none}
+.caster-tag{position:absolute;inset:15px auto auto 0;z-index:6;width:min(25vw,310px);aspect-ratio:2.25;filter:drop-shadow(4px 5px #0e081f);animation:cast-enter .32s cubic-bezier(.18,.9,.28,1.15) both;container-type:inline-size}
+.cast-cut,.cast-cut div{position:absolute;clip-path:polygon(0 25%,100% 0,85% 82%,0 100%);background:var(--cast-color);inset:0}
+.cast-cut div{inset:1.5% 1.2% 2% 0;background:repeating-conic-gradient(at 32% 56%,#fff3 0 5deg,transparent 5deg 11deg),linear-gradient(120deg,#201238,var(--cast-paint))}
+.cast-cut img{position:absolute;width:77%;max-width:none;right:0;top:-23%;filter:drop-shadow(1px -1px white);margin:0}
+.cast-cut .cast-front{left:-6%;top:-24%;width:69%}
+.cast-cut .cast-front:only-child{left:7%;width:84%;top:-39%}
+.caster-tag>span{position:absolute;display:block;transform:skew(-7deg) rotate(-2deg);top:-3%;left:4%;padding:1.6% 3%;font:1000 italic 4.1cqw/1.15 Arial,sans-serif;color:#140b20;background:var(--cast-color);border:2px solid #130d23;box-shadow:2px 2px #fff;overflow:hidden;white-space:nowrap;max-width:111%;text-overflow:ellipsis}
+@keyframes cast-enter{0%{transform:translateX(-127%) rotate(-9deg)}100%{transform:none}}
+.vampire-frost,.frozen-facets,.spw-mic,.spw-rays{position:absolute;inset:0;overflow:hidden}
+.vampire-frost{box-shadow:inset 0 0 12vw #67aaff99;background:radial-gradient(ellipse,#15154599 9%,#1763b157 55%,#8fe8ff70);animation:freeze-over 1.25s both}
+.frozen-facets i{position:absolute;top:50%;left:50%;width:5vmin;height:14vmin;clip-path:polygon(50% 0,100% 30%,70% 88%,45% 100%,0 35%);background:linear-gradient(115deg,#afffff 0 30%,white 30% 48%,#6ecbf8 48% 68%,#267ec8 68%);transform-origin:center;animation:cold-rush 1.23s var(--wait) ease-in both}
+@keyframes cold-rush{
+ from{transform:rotate(calc(var(--n)*137deg)) translateY(-6vmin) scale(.03);opacity:0}
+ 28%{opacity:.9}
+ to{transform:rotate(calc(var(--n)*137deg)) translateY(-69vmin) scale(calc(3 * var(--size)));opacity:0}
+}
+.frozen-breath{position:absolute;inset:8% 14%;border-radius:100%;background:radial-gradient(closest-side,#fff8,#acf9ff24 53%,transparent);animation:cold-breath 2.9s ease-out both}
+@keyframes freeze-over{from{opacity:0}to{opacity:1}}
+@keyframes cold-breath{0%,100%{transform:scale(.1);opacity:0}30%{opacity:1}100%{transform:scale(2.6);opacity:0}}
+.spw-mic{background:radial-gradient(ellipse,#df3c2188 5%,#300c4688 70%);display:grid;place-items:center}
+.spw-rays{background:repeating-conic-gradient(at 50% 50%,#ffca5355 0 .6deg,transparent 1deg 5deg);mask-image:radial-gradient(ellipse,transparent 15%,#000)}
+.spw-shout{position:absolute;color:#ffd851;font:1000 italic clamp(53px,10vw,140px) "Microsoft YaHei",sans-serif;letter-spacing:-.08em;transform:rotate(-9deg);paint-order:stroke fill;-webkit-text-stroke:.135em #180c2a;text-shadow:.065em .07em #f83170;animation:mic-shout 2.3s both}
+@keyframes mic-shout{0%{translate:-15% 0;scale:.2}12%{scale:1.16}20%,78%{scale:1}100%{scale:2;opacity:0}}
+.spw-voice{position:absolute;bottom:19%;width:min(88vw,680px);display:flex;justify-content:center;align-items:center;gap:.6%}
+.spw-voice i{background:#ffce48;width:.8%;animation:db-beat .32s ease-in-out alternate infinite}
+@keyframes db-beat{from{scale:1 .2}to{scale:1 1.35}}
+@media(max-width:640px){.caster-tag{width:min(34vw,130px);top:11px}.caster-tag>span{font-size:8px}.spw-shout{font-size:14vw}}
+@media(prefers-reduced-motion:reduce){.caster-tag,.spw-voice i,.vampire-frost,.spw-shout{animation:none}.frozen-breath,.frozen-facets,.spw-shout{display:none}}
+
+/* With the shooter already in the inset, keep the main impact area clear. */
+body:has(.caster-tag) [data-cast] .ability-art{opacity:.05}
+body:has(.caster-tag) [data-cast] .archive-stage{background:repeating-conic-gradient(from 20deg at 50% 50%,transparent 0deg 5deg,#1c173526 5deg 8deg)}
+@media(max-width:450px){.caster-tag>span{max-width:calc(100% + 20px);font-size:7.5px}}
+
+.frost-star{position:absolute;left:50%;top:50%;width:min(60vmin,520px);translate:-50% -50%;animation:crystal-lock 2.42s ease-in-out both;filter:drop-shadow(0 0 20px #98faff)}
+@keyframes crystal-lock{0%{scale:.05;rotate:-80deg;opacity:0}27%{scale:1.17;rotate:6deg;opacity:1}40%,61%{scale:.96;rotate:0deg;opacity:1}80%{scale:1.5;opacity:.25}100%{opacity:0;scale:2.8;rotate:24deg}}
+@media(prefers-reduced-motion:reduce){.frost-star{animation:none;opacity:.32}}

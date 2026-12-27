@@ -1,3 +1,6 @@
+import { CasterTag } from '../morioh/CasterTag'
+import './Stardust.css'
+import { GlassStrike } from './OraBarrageOverlay'
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
@@ -118,21 +121,35 @@ export const CrossfireOverlay: React.FC<CrossfireOverlayProps> = ({ active, onCl
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
+      <div className="sd-field fire"/>
+      <div className="sd-streak" aria-hidden="true">
+        {[0,1,2].map(i=><svg key={i} className="sd-weapon" style={{animationDelay:i*.72+'s',rotate:[-12,17,-5][i]+'deg'}} viewBox="-500 -500 1000 1000">
+          {Array.from({length:18},(_,j)=><g key={j} transform={`rotate(${20*j+i*19}) scale(${.77+.31*Math.sin(j*4+i)})`}>
+            <path d="M-40 -179Q-121 -269 -56 -379Q-57 -291 12 -277Q-17 -401 64 -453Q21 -354 83 -296Q105 -206 -40 -179Z" fill="#f33712" stroke="#5a1534" strokeWidth="6"/>
+            <path d="M-34 -185Q-64 -210 -73 -296Q-41 -236 36 -246L47 -317Q101 -175 -34 -185Z" fill="#ffab23"/>
+            <path d="M-12 -162L-44 -250L20 -222L45 -248L18 -181Z" fill="#fff9ad"/>
+          </g>)}
+          <circle r="232" fill="#ff6415"/><circle r="197" fill="#981326"/>
+          {[117,98,65,31].map((w,j)=><path key={w} d="M0 -12C-293 -349 293 -349 0 -12M-165 0H165M0 -23V288" fill="none" stroke={['#3e0c29','#ff2a00','#ffb600','#fffdd9'][j]} strokeWidth={w} strokeLinejoin="round"/>)}
+        </svg>)}
+        <GlassStrike color="#ffe189" repeat delay={.16}/>
+      </div>
+      <CasterTag id="avdol"/>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full bg-[linear-gradient(to_top,#FF480099,transparent_35%)]" />
 
       {/* Bold American-Comic Style "YES! I AM!" Stamp */}
       <div
-        className="pointer-events-none fixed top-10 left-1/2 z-[94] w-[min(84vw,28rem)]"
+        className="pointer-events-none fixed top-5 left-[74%] z-[94] w-[min(42vw,21rem)]"
         style={{ animation: 'yesIAmStamp 0.42s cubic-bezier(0.2, 1.35, 0.3, 1) forwards' }}
       >
-        <div className="border-[5px] border-black bg-[#FF3D00] px-3 sm:px-8 py-4 shadow-[10px_10px_0_#000] halftone-card">
-          <div className="text-center text-xs font-black tracking-[0.28em] text-[#FFD23F]">
+        <div className="border-[5px] border-black bg-[#FF3D00] px-1 sm:px-3 py-1.5 shadow-[10px_10px_0_#000] halftone-card">
+          <div className="hidden md:block text-center text-[10px] font-black tracking-[0.28em] text-[#FFD23F]">
             MAGICIAN&apos;S RED · CROSSFIRE HURRICANE
           </div>
-          <div className="araki-title text-center text-[min(10vw,4.5rem)] italic text-[#FFD23F]">
+          <div className="araki-title text-center text-[min(6vw,3.4rem)] italic text-[#FFD23F]">
             YES! I AM!!
           </div>
-          <div className="mt-1 text-center text-sm font-black text-white">
+          <div className="mt-1 hidden md:block text-center text-sm font-black text-white">
             「没错！正是我阿布德尔！！」
           </div>
         </div>

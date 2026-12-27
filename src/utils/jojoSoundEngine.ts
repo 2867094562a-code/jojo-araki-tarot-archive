@@ -40,6 +40,10 @@ class JojoSoundEngine {
     }
   }
 
+  public getEffectsContext() {
+    return this.getCtx();
+  }
+
   /** Eagerly unlock Web Audio API on first user tap/click (critical for iOS Safari / mobile browsers) */
   public unlock() {
     try {

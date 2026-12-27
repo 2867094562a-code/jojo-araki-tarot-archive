@@ -181,13 +181,13 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'jotaro_ora',
       buttonLabel: '发动：欧拉连打！',
-      hint: '狂点立绘或按钮触发震屏、真·欧拉原声与弹幕，8连弹出拉帽檐特写',
+      hint: '连续点击立绘或按钮，让拳头冲向屏幕。连打 8 次还有隐藏画面。',
       voiceSrc: './voices/jotaro_q2_ora.mp3',
     },
     secondaryEgg: {
       type: 'jotaro_timestop',
       buttonLabel: '白金之星·世界（5秒时停）',
-      hint: '发动承太郎巅峰 5 秒星尘蓝紫时停与原声！',
+      hint: '时间停止 5 秒，拳影会悬在你眼前。',
       voiceSrc: './voices/jotaro_q3_sp_world.mp3',
     },
   },
@@ -240,7 +240,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'dio_timestop',
       buttonLabel: 'ザ・ワールド！停止时间（9秒）',
-      hint: '触发反色冲击波 + 全站负片冻结 9 秒 + 第 7 秒真·压路机原声冲击',
+      hint: '时间停止 9 秒。注意第 7 秒从头顶压下的压路机。',
       voiceSrc: './voices/dio_q1_zawarudo.mp3',
     },
   },
@@ -292,7 +292,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'old_joseph_hermit',
       buttonLabel: '紫色隐者 · 念写＆波纹！',
-      hint: '蔓延带刺紫藤 + 拍碎相机白闪显影念写照片 + 鼠标黄金波纹电流 + 原声台词',
+      hint: '让荆棘爬上屏幕，等一张念写照片在你眼前显影。',
       voiceSrc: './voices/old_joseph_q1_hp.mp3',
     },
   },
@@ -344,7 +344,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'kakyoin_emerald',
       buttonLabel: '半径20m · 绿宝石水花！',
-      hint: '发射扇形翡翠晶体粒子流＋真·绿宝石水花原声，角落还藏着一颗樱桃！',
+      hint: '绿宝石从结界里射向你。试试立绘右下角的樱桃。',
       voiceSrc: './voices/kakyoin_q2_emerald.mp3',
     },
   },
@@ -396,7 +396,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'polnareff_chariot',
       buttonLabel: '卸甲 · 高速剑光残影！',
-      hint: '多道银白剑光斜切全屏，立绘瞬间分裂出 3 重高速残影 + 银色战车原声',
+      hint: '卸下铠甲后，剑尖会迎面刺来，在镜片上留下斩痕。',
       voiceSrc: './voices/polnareff_q2_sc.mp3',
     },
   },
@@ -449,7 +449,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'avdol_crossfire',
       buttonLabel: '十字烈火飓风 · YES! I AM!',
-      hint: '屏幕底部升起安卡十字烈火粒子，盖下美漫印章并播放真·YES! I AM!原声',
+      hint: '安卡十字从火焰中升起，冲向你眼前的玻璃。',
       voiceSrc: './voices/avdol_q1_yesiam.mp3',
     },
   },
@@ -500,7 +500,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'iggy_sand',
       buttonLabel: '嚼咖啡口香糖 · 愚者砂砾重组',
-      hint: '触发漫天金沙粒子飘散分解并瞬间重组愚者轮廓',
+      hint: '扬沙会盖住你的视线。等风沙落下，看看立绘变成了谁。',
     },
   },
   {
@@ -580,7 +580,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'vanilla_void',
       buttonLabel: '亚空瘴气 · 暗黑空间吞噬！',
-      hint: '真实把整个网页旋转吸入黑洞中心并播放瓦尼拉·艾斯原声',
+      hint: '拖动黑洞吞噬页面，点击还能卷入星屑。',
       voiceSrc: './voices/vanilla_q1_void.mp3',
     },
   },
@@ -628,7 +628,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'jgeil_mirror',
       buttonLabel: '倒吊男 · 镜面光轨折射！',
-      hint: '触发多道金色光束在屏幕边界间极速镜面折射折线穿梭',
+      hint: '拖动硬币，改变最后一道射向你的折射光。',
     },
   },
   {
@@ -674,7 +674,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'darby_chips',
       buttonLabel: '欧西里斯 · 灵魂筹码押注！',
-      hint: '3D 旋转灵魂筹码 + 达比本人原声，连续加注4次触发承太郎加注母亲灵魂名台词！',
+      hint: '点筹码加注。连续加注 4 次，听听承太郎最后的赌注。',
       voiceSrc: './voices/darby_q1_osiris.mp3',
     },
   },
@@ -722,7 +722,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'steely_receipt',
       buttonLabel: '打印：三页半欧拉收据！',
-      hint: '实时打印承太郎欠账小票并播放「欠账绝不是用钱能还清的」原声',
+      hint: '等欠账小票打印完，再亲手盖章。',
       voiceSrc: './voices/jotaro_q4_tsuke.mp3',
     },
   },
@@ -769,7 +769,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'mariah_magnet',
       buttonLabel: '巴斯提插座 · 磁力暴走！',
-      hint: '触发高压电弧与真实 DOM 磁力吸扯抖动，并播放玛莱雅原声',
+      hint: '拖动磁极，让金属物件朝你飞来。点一下释放电弧。',
       voiceSrc: './voices/mariah_q1_bastet.mp3',
     },
   },
@@ -864,7 +864,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'hol_horse_bullet',
       buttonLabel: '皇帝左轮 · 弧线追踪弹！',
-      hint: '移动鼠标或滑屏，皇帝子弹将划出蓝金轨迹实时拐弯追踪，并播放荷尔·荷斯原声！',
+      hint: '移动鼠标或手指引导追踪弹，再点一次开火。',
       voiceSrc: './voices/hol_horse_q2_bullet.mp3',
     },
   },
@@ -912,7 +912,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'ndoul_geb',
       buttonLabel: '盖布神 · 沙漠高压水刃！',
-      hint: '触发沙漠听声声呐涟漪与盖布神高压水爪横扫特效，并播放恩多尔原声！',
+      hint: '点一下屏幕制造声响，水刃会循声而来。',
       voiceSrc: './voices/ndoul_q1_where.mp3',
     },
   },
@@ -960,7 +960,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'pet_shop_icicles',
       buttonLabel: '荷鲁斯神 · 极寒冰锥雨！',
-      hint: '全屏降下多面体棱切巨型冰锥暴雨与碎冰音效，并播放荷鲁斯神冰锥原声！',
+      hint: '滑动扫开冰雨，点按击碎飞向你的冰锥。',
       voiceSrc: './voices/pet_shop_q2_horus_ice.mp3',
     },
   },
@@ -1008,7 +1008,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'darby_younger_yesno',
       buttonLabel: '亚图姆神 · YES/NO 读心！',
-      hint: '开启互动式亚图姆神灵魂问答卡片，亲自体验 YES! YES! YES! 与 NO! NO! NO! 名场面！',
+      hint: '选一道问题，让亚图姆神读出灵魂的回答。',
       voiceSrc: './voices/darby_younger_q2_nonono.mp3',
     },
   },
@@ -1057,7 +1057,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'enyaba_fog',
       buttonLabel: '正义浓雾 · 骷髅笼罩！',
-      hint: '全屏升腾紫绿毒雾与王冠骷髅幻象，并播放恩雅婆婆原声台词！',
+      hint: '用手指拨开浓雾，看看骷髅藏在哪里。',
       voiceSrc: './voices/enyaba_q1_revenge.mp3',
     },
   },
@@ -1105,7 +1105,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'boingo_thoth',
       buttonLabel: '翻阅：托托神预言漫画！',
-      hint: '打开互动式「托托神」绝对预言漫画翻页器，并播放兄弟俩经典原声！',
+      hint: '点击翻页，看托托神如何预言接下来的意外。',
       voiceSrc: './voices/boingo_oingo_q1_brothers.mp3',
     },
   },
@@ -1153,7 +1153,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'alessi_sethan',
       buttonLabel: '赛特神 · 暗影幼化！',
-      hint: '触发赛特神诡笑暗影从屏幕底部升腾与界面幼化缩放彩蛋，并播放「えらいね〜」原声！',
+      hint: '影子从屏幕底部升起，点按按钮解除幼化。',
       voiceSrc: './voices/alessi_q2_eraine.mp3',
     },
   },
@@ -1625,7 +1625,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'hamon_ripple',
       buttonLabel: '绯红波纹疾走！',
-      hint: '点击或长按乔纳森绽放黄金同心圆波纹涟漪与真·绯红波纹疾走原声',
+      hint: '长按立绘蓄起波纹，松开后绯红的拳压会直冲镜头。',
       voiceSrc: './voices/jonathan_q1_scarlet.mp3',
     },
   },
@@ -1673,7 +1673,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'hamon_ripple',
       buttonLabel: 'メメタァ · 仙道波纹！',
-      hint: '点击或长按齐贝林释放黄金同心圆波纹涟漪与真·日语仙道波纹原声！',
+      hint: '长按立绘蓄起波纹，松开后看看青蛙和石板谁会受到冲击。',
       voiceSrc: './voices/zeppeli_q1_sendo.mp3',
     },
   },
@@ -1721,7 +1721,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'dio_freeze',
       buttonLabel: '气化冷冻法 · 我不做人啦！',
-      hint: 'Canvas 递归分形冰晶从四角真实冰封蔓延 + 纯正迪奥「我不做人啦！」原声',
+      hint: '冰霜从你眼前的四角蔓延。拖动手指，在玻璃上留下冰晶。',
       voiceSrc: './voices/dio_p1_q1_reject.mp3',
     },
   },
@@ -1760,7 +1760,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'speedwagon_commentary',
       buttonLabel: '发动：热血解说弹幕！',
-      hint: '全屏飘过史比特瓦根热血解说弹幕并播放真·现场解说原声！',
+      hint: '热血解说铺满你的屏幕。随时暂停，看看他说了什么。',
       voiceSrc: './voices/speedwagon_q2_bruford.mp3',
     },
   },
@@ -1885,7 +1885,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'hamon_ripple',
       buttonLabel: '仙道波纹 · 宿命涟漪',
-      hint: '绽放金色波纹涟漪与呼吸拟声词',
+      hint: '长按立绘积聚波纹，松开让预言之眼睁开。再试一次，预言也会改变。',
     },
   },
 ];

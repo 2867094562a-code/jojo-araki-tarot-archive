@@ -1,3 +1,6 @@
+import { CasterTag } from '../morioh/CasterTag'
+import './Stardust.css'
+import { GlassStrike } from './OraBarrageOverlay'
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
@@ -28,118 +31,74 @@ export const EmeraldSplashOverlay: React.FC<EmeraldSplashOverlayProps> = ({
     resize();
     window.addEventListener('resize', resize);
 
-    interface Gem {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      size: number;
-      rot: number;
-      alpha: number;
-    }
-
-    const gems: Gem[] = [];
-    const spawnVolley = () => {
-      const ox = canvas.width * 0.2;
-      const oy = canvas.height * 0.52;
-      for (let i = 0; i < (canvas.width < 640 ? 8 : 14); i++) {
-        const ang = -0.58 + Math.random() * 1.16;
-        const spd = 0.011 + Math.random() * 0.014;
-        const vx = Math.cos(ang) * spd * canvas.width;
-        const vy = Math.sin(ang) * spd * canvas.height * 1.7;
-        gems.push({
-          x: ox + (Math.random() - 0.5) * 35,
-          y: oy + (Math.random() - 0.5) * 45,
-          vx,
-          vy,
-          size: (10 + Math.random() * 16) * Math.min(1, canvas.width / 700 + 0.2),
-          rot: Math.atan2(vy, vx),
-          alpha: 1,
-        });
+    // Normalized perspective projection, including the contact and splinter phase.
+    const shard=new Path2D('M-26 -32H21L43 -11L35 27L-3 43L-41 14L-44 -9Z')
+    const facet=new Path2D('M-44 -9L-17 -12L4 17L35 27L-3 43L-41 14Z M21 -32L13 -16L26 2L43 -11Z')
+    const shine=new Path2D('M-41 -9L-24 -30H19L-16 -13Z M-18 -10L14 -15L20 -1L-4 12Z')
+    const flare=new Path2D('M-23 -66L-20 -23L13 -18L-19 -13L-22 18L-27 -15L-62 -18L-27 -23Z')
+    const path=new Path2D('M0 0L49 -17L72 -6L146 -28M49 -17L78 -42M72 -6L80 9L116 18')
+    let raf=0
+    const start=performance.now()
+    const draw=(now:number)=>{
+      const t=(now-start)/1000
+      const {width:w,height:h}=canvas
+      ctx.clearRect(0,0,w,h)
+      const edge=Math.min(w,h)
+      const scale=edge/870
+      ctx.lineJoin='round'
+      ctx.save()
+      ctx.translate(w/2,h*.49)
+      const rad=Math.hypot(w,h)
+      for(let i=0;i<18;i++){
+        ctx.rotate(Math.PI/9)
+        ctx.beginPath()
+        ctx.moveTo(0,-rad)
+        ctx.quadraticCurveTo(.33*edge,.09*edge,.68*rad,.73*rad)
+        ctx.strokeStyle='#091d35';ctx.lineWidth=5;ctx.stroke()
+        ctx.strokeStyle='#50ffc9';ctx.lineWidth=2;ctx.stroke()
+        ctx.beginPath();ctx.arc(0,-.37*edge,5,0,Math.PI*2)
+        ctx.fillStyle='#d6ffbf';ctx.fill()
       }
-    };
-
-    let elapsed = 220;
-    let previous = performance.now();
-    let raf = 0;
-    const draw = (now: number) => {
-      const dt = Math.max(0, Math.min(50, now - previous));
-      previous = now;
-      elapsed += dt;
-      if (elapsed >= 220) {
-        spawnVolley();
-        elapsed -= 220;
-      }
-      const step = dt * 0.06;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Faint green Hierophant 20-meter barrier web lines
-      ctx.save();
-      ctx.strokeStyle = 'rgba(0, 245, 155, 0.22)';
-      ctx.lineWidth = 1.5;
-      for (let i = 0; i < 7; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, (canvas.height / 6) * i);
-        ctx.lineTo(canvas.width, canvas.height - (canvas.height / 6) * i);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      for (let i = gems.length - 1; i >= 0; i--) {
-        const g = gems[i];
-        g.x += g.vx * step;
-        g.y += g.vy * step;
-        g.alpha -= 0.011 * step;
-        if (g.x > canvas.width + 60 || g.y < -60 || g.y > canvas.height + 60 || g.alpha <= 0) {
-          gems.splice(i, 1);
-          continue;
+      ctx.restore()
+      for(let k=0;k<4;k++){
+        const shot=Math.floor(t/.36)-k
+        if(shot<0)continue
+        const age=t-shot*.36
+        const count=w<600?7:10
+        for(let j=0;j<count;j++){
+          const a=2.4*shot+j*2*Math.PI/count
+          const z=Math.min(1,Math.max(0,(age-.08*(j%3))/.67))
+          const d=z**2.64
+          const dist=j===0?.09:.34+.19*Math.sin(shot*1.3+j*7)
+          const x=w*(.47+d*Math.cos(a)*dist)
+          const y=h*(.5+d*Math.sin(a)*dist)
+          const fade=Math.max(0,age-.08*(j%3)-.67)
+          if(fade>.38||z===0)continue
+          ctx.save();ctx.translate(x,y);ctx.rotate(a)
+          const k=scale*(.12+d*(j===0?2.6:1.24))
+          ctx.scale(k,k)
+          ctx.globalAlpha=Math.min(1,z*4,1-fade/.38)
+          ctx.fillStyle='#68ffd1bb'
+          ctx.beginPath();ctx.moveTo(-194,0);ctx.lineTo(0,-25);ctx.lineTo(6,27);ctx.fill()
+          ctx.rotate(2*z)
+          if(fade){
+            for(let i=0;i<7;i++){
+              ctx.rotate(.898)
+              ctx.strokeStyle='#b5ffec';ctx.lineWidth=1.4;ctx.stroke(path)
+              ctx.fillStyle='#6bffd5';ctx.fillRect(57+fade*246,7,13,8)
+            }
+          }
+          ctx.fillStyle='#03dd9c';ctx.fill(shard)
+          ctx.strokeStyle='#061c31';ctx.lineWidth=4;ctx.stroke(shard)
+          ctx.fillStyle='#056278';ctx.fill(facet)
+          ctx.fillStyle='#abffc1';ctx.fill(shine)
+          ctx.fillStyle='#fffff2';ctx.fill(flare)
+          ctx.restore()
         }
-        ctx.save();
-        ctx.translate(g.x, g.y);
-        ctx.rotate(g.rot);
-        ctx.globalAlpha = g.alpha;
-
-        // Glowing trail
-        ctx.strokeStyle = 'rgba(130, 255, 200, 0.55)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-g.size * 2.5, 0);
-        ctx.lineTo(0, 0);
-        ctx.stroke();
-
-        // Faceted Geometric Emerald Crystal
-        ctx.fillStyle = '#00F59B';
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(g.size * 1.4, 0);
-        ctx.lineTo(0, -g.size * 0.58);
-        ctx.lineTo(-g.size * 1.1, 0);
-        ctx.lineTo(0, g.size * 0.58);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#058782';
-        ctx.beginPath();
-        ctx.moveTo(-g.size, 0);
-        ctx.lineTo(0, g.size * 0.53);
-        ctx.lineTo(g.size * 1.24, 0);
-        ctx.fill();
-
-        // White specular facet
-        ctx.fillStyle = '#E8FFF6';
-        ctx.beginPath();
-        ctx.moveTo(g.size * 0.9, 0);
-        ctx.lineTo(0, -g.size * 0.3);
-        ctx.lineTo(-g.size * 0.3, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
       }
-      raf = window.requestAnimationFrame(draw);
-    };
-    raf = window.requestAnimationFrame(draw);
+      raf=window.requestAnimationFrame(draw)
+    }
+    raf=window.requestAnimationFrame(draw)
 
     return () => {
       window.cancelAnimationFrame(raf);
@@ -151,6 +110,7 @@ export const EmeraldSplashOverlay: React.FC<EmeraldSplashOverlayProps> = ({
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
+      {active && <><div className="sd-field emerald"/><CasterTag id="kakyoin"/><div className="sd-streak"><GlassStrike color="#ccffec" repeat delay={.44}/></div></>}
       {active && <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />}
 
       {active && (

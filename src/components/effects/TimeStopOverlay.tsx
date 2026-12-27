@@ -1,3 +1,7 @@
+import { CasterTag } from '../morioh/CasterTag'
+import './Stardust.css'
+import { GlassStrike, PlatinumFist } from './OraBarrageOverlay'
+import { chrono } from '../morioh/chrono'
 import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { getImmediateCachedUrl, preloadAudioUrl } from '../../utils/audioCache';
@@ -30,6 +34,67 @@ const JOTARO_5S_LINES = [
   { sec: 4, zh: '四秒过去了……', jp: '四秒経過……' },
   { sec: 5, zh: '五秒过去了——白金之星极限！', jp: '五秒経過…スタープラチナ・ザ・ワールド！' },
 ];
+
+// Draw the metal gears once per viewport. Hands, voices and countdown remain
+// on the existing one-second clock while the projectiles stay suspended.
+function FrozenDial({dio}:{dio:boolean}) {
+  const ref=useRef<HTMLCanvasElement>(null)
+  useEffect(()=>{
+    const canvas=ref.current
+    if(!canvas) return
+    const c=canvas.getContext('2d')
+    if(!c) return
+    function draw(){
+      if(!canvas||!c)return
+      const side=Math.min(1600,Math.ceil(Math.min(innerWidth,innerHeight)*devicePixelRatio))
+      canvas.width=canvas.height=side
+      c.setTransform(side/1000,0,0,side/1000,0,0)
+      chrono({ctx:c,id:'jotaro_p4',t:dio?.41:.6,duration:2.85,count:1,quick:false,memory:'',pass:'back',left:0,right:1000,top:0,bottom:1000})
+    }
+    draw()
+    window.addEventListener('resize',draw)
+    return ()=>window.removeEventListener('resize',draw)
+  },[dio])
+  return <canvas className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-75 size-[min(104vw,101dvh)]"
+    style={dio?{filter:'sepia(.88) saturate(2)'}:undefined} ref={ref}/>
+}
+
+function Suspended({dio,resume}:{dio:boolean;resume:boolean}){
+  return <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+    {Array.from({length:dio?14:6},(_,n)=>{
+      const a=2*Math.PI*(n+.11)/(dio?14:6)
+      return <div key={n} className="absolute left-1/2 top-1/2"
+        style={{transform:`rotate(${a}rad) translateX(${32+10*Math.cos(n*4.3)}vmin) scale(${.7+.27*Math.sin(n*22.3)})`}}>
+        <div className={resume?'sd-unwind':'sd-held'} style={{animationDelay: n*.012+'s'}}>
+          {dio?<svg className="sd-shard" viewBox="-125 -50 250 100" stroke="#140923" strokeWidth="3">
+            <path d="M-125 0L32 -21H50V22H28Z" fill="#a3c0df"/>
+            <path d="M-121 0L44 -14L33 0Z" fill="#fffcea" stroke="none"/>
+            <path d="M-113 1L34 0L43 17Z" fill="#454273" stroke="none"/>
+            <path d="M46 -29H61V30H46Z M55 -12H118L124 1L118 14H55Z" fill="#fdb544"/>
+            <path d="M62 -9H111V9H62Z" fill="#541447"/>
+            <path d="M66 -7L76 8M82 -7L92 8M98 -7L108 8" stroke="#e4ae61"/>
+            <path d="M-104 -30L-102 0L-74 4L-102 7L-104 38L-107 7L-138 4L-107 0Z" fill="#fffceb" stroke="none"/>
+          </svg>:<div style={{rotate:-a+'rad'}}><PlatinumFist className="sd-shard"/></div>}
+        </div>
+      </div>
+    })}
+  </div>
+}
+
+function Roller() {
+  return <svg className="sd-press" viewBox="-200 -150 400 310" stroke="#1e102c" strokeWidth="6" strokeLinejoin="round" aria-hidden="true">
+    <defs><linearGradient id="sd-steel" x2="0" y2="1">{['#24233e','#8697b0','#fff8cc','#929ab0','#33243c'].map((s,i)=><stop key={s} stopColor={s} offset={i/4}/>)}</linearGradient></defs>
+    <path d="M-123 -40L-94 -130H94L123 -40L142 92H-142Z" fill="#f8a732"/>
+    <path d="M-96 -59L-78 -117H78L93 -59Z" fill="#352641"/>
+    <path d="M-80 -64L-53 -113H-20L-58 -64ZM-42 -64L-10 -113H6L-28 -64Z" fill="#91cfe6" stroke="none"/>
+    <path d="M-151 -43H151L169 51H-169Z" fill="#ffdb49"/>
+    {[-1,1].map(i=><g key={i} transform={`scale(${i} 1)`}><path d="M107 -14L132 -20L140 3H105Z" fill="#fffdd6"/>
+       <path d="M17 -24H79M17 -9H79M17 6H79" strokeWidth="9"/></g>)}
+    <path d="M-155 23H155Q195 71 161 133H-161Q-195 71 -155 23Z" fill="url(#sd-steel)"/>
+    <path d="M-180 27H-153V113H-180Z M180 27H153V113H180Z" fill="#ef9721"/>
+    <path d="M-124 53H90L-62 60Z" fill="#fffae4" stroke="none"/>
+  </svg>
+}
 
 // Remount only on a new time stop, keeping the clock independent of parent renders.
 export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = (props) =>
@@ -175,11 +240,16 @@ const ActiveTimeStop: React.FC<TimeStopOverlayProps> = ({
   const lines = isDio ? DIO_9S_LINES : JOTARO_5S_LINES;
   const totalSecs = lines.length;
   const currentLine = lines[Math.min(secIdx, lines.length - 1)];
-  const accent = isDio ? '#FFD23F' : '#A855F7';
+  const accent = isDio ? '#FFD23F' : '#BAAEFF';
   const secondary = isDio ? '#FF1F7A' : '#38E8FF';
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden">
+      <div className={isDio?'sd-field gold':'sd-field'}/>
+      {phase==='frozen'&&<FrozenDial dio={isDio}/>}
+      {phase!=='shockwave'&&<Suspended dio={isDio} resume={phase==='resume'}/>}
+      {phase==='resume'&&<div className="sd-streak"><GlassStrike color={isDio?'#fffda2':'#a8faff'} delay={.21}/></div>}
+      <CasterTag id={isDio?'dio_p3':'jotaro'}/>
       {/* Radial Expanding Time-Stop Shockwave */}
       {phase === 'shockwave' && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -206,12 +276,12 @@ const ActiveTimeStop: React.FC<TimeStopOverlayProps> = ({
       {/* Frozen Countdown Phase (9s for DIO / 5s for Jotaro) */}
       {phase === 'frozen' && (
         <>
-          <div className="pointer-events-none absolute inset-0 bg-black/60" />
+          <div className="pointer-events-none absolute inset-0 bg-black/20" />
 
           {/* Giant Roman Numeral Clockface with Live-Ticking Mechanical Second Hand */}
           <svg
             viewBox="0 0 420 420"
-            className="pointer-events-none absolute h-[min(96vw,74dvh)] w-[min(96vw,74dvh)] max-h-[600px] max-w-[600px] opacity-45"
+            className="pointer-events-none absolute h-[min(63vw,61dvh)] w-[min(63vw,61dvh)] opacity-55"
           >
             <circle cx="210" cy="210" r="192" fill="none" stroke={accent} strokeWidth="6" />
             <circle cx="210" cy="210" r="168" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="8 6" />
@@ -268,7 +338,9 @@ const ActiveTimeStop: React.FC<TimeStopOverlayProps> = ({
             <circle cx="210" cy="210" r="10" fill={accent} stroke="#000" strokeWidth="3" />
           </svg>
 
-          <div className="relative z-10 flex max-w-3xl pb-12 flex-col items-center px-4 sm:px-6 text-center">
+          {isDio && secIdx === 6 && <><Roller/><div className="sd-streak"><GlassStrike color="#fff8b0" delay={.39}/></div></>}
+
+          <div className="relative z-10 flex max-w-3xl drop-shadow-[0_2px_6px_black] flex-col items-center px-4 sm:px-6 text-center">
             <div
               className="mb-3 border-[3px] border-black px-4 py-1 text-xs sm:text-sm font-black tracking-[0.18em] text-black shadow-[5px_5px_0_#000]"
               style={{ backgroundColor: accent }}
@@ -289,17 +361,15 @@ const ActiveTimeStop: React.FC<TimeStopOverlayProps> = ({
             </div>
 
             {/* DIO 7th-Second ROAD ROLLER DA Visual Impact (Silent!) */}
-            {isDio && secIdx >= 6 && (
+            {isDio && secIdx >= 7 && (
               <div className="mt-4 w-72 max-w-full sm:w-96 [@media(max-height:560px)]:hidden overflow-hidden border-4 border-black bg-[#FFD23F] p-1.5 shadow-[8px_8px_0_#000]">
                 <img
                   src="./stills/dio_p3_2.webp"
                   alt="ROAD ROLLER DA"
-                  className="h-36 sm:h-48 w-full border-2 border-black object-cover"
+                  className="h-[min(14dvh,10rem)] w-full border-2 border-black object-cover"
                 />
                 <div className="mt-1 text-xs font-black text-black">
-                  {secIdx === 6
-                    ? '第 7 秒名场面 · ROAD ROLLER DA!!'
-                    : secIdx === 7
+                  {secIdx === 7
                     ? '承太郎时停抗性觉醒：「我的白金之星已经能动了！」'
                     : '第 9 秒极限到达 · 「现在已经没人能阻止我了！」'}
                 </div>

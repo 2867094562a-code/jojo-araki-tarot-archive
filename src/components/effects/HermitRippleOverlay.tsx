@@ -1,3 +1,6 @@
+import { CasterTag } from '../morioh/CasterTag'
+import './Stardust.css'
+import { GlassStrike } from './OraBarrageOverlay'
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
 import { jojoSound } from '../../utils/jojoSoundEngine';
@@ -117,12 +120,18 @@ function SpiritPhoto({ onClose }: Pick<HermitRippleOverlayProps, 'onClose'>) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
+      <div className="sd-field vines"/>
+      <div className="sd-streak"><GlassStrike color="#fdd9ff" delay={.11}/></div>
+      <CasterTag id="old_joseph"/>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
       {flash && <div className="fixed inset-0 z-[98] bg-white opacity-80 motion-reduce:hidden transition-opacity duration-200" />}
 
       {/* Thorny Violet Hermit Purple Vines along all 4 screen borders */}
       <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <defs>
+          <marker id="sd-thorn" markerWidth="28" markerHeight="28" viewBox="-14 -14 28 28" refX="0" refY="0" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M-12 0L-14 -14L8 0L13 14L-7 4Z" fill="#dd91ff" stroke="#1f0726" strokeWidth="2"/>
+          </marker>
           <filter id="hermit_glow">
             <feGaussianBlur stdDeviation="3.5" result="blur" />
             <feMerge>
@@ -131,6 +140,16 @@ function SpiritPhoto({ onClose }: Pick<HermitRippleOverlayProps, 'onClose'>) {
             </feMerge>
           </filter>
         </defs>
+        {[-1,1].map(s=><g key={s} transform={s>0?'':'translate(1440 900) rotate(180)'}>
+          {Array.from({length:3},(_,i)=>{
+            const d=Array.from({length:38},(_,j)=>(j?'L':'M')+(j*42-44)+' '+(78+i*59+Math.sin(j*.29+i*4)*66+Math.sin(j*.85)*35)).join('')
+            return <g key={i} className="sd-thorns" style={{animationDelay:i*.08+'s'}}>
+              <path d={d} fill="none" stroke="#170e25" strokeWidth={23-i*5}/>
+              <path d={d} fill="none" stroke="#8936cf" strokeWidth={17-i*5} markerMid="url(#sd-thorn)"/>
+              <path d={d} fill="none" stroke="#f0bcff" strokeWidth="2.5" transform="translate(0 -2)"/>
+            </g>
+          })}
+        </g>)}
         {[
           'M0,35 C180,90 320,10 520,58 C740,105 940,15 1180,62 C1310,85 1390,30 1440,55',
           'M0,865 C220,810 410,890 660,842 C890,798 1120,885 1440,835',
@@ -148,8 +167,8 @@ function SpiritPhoto({ onClose }: Pick<HermitRippleOverlayProps, 'onClose'>) {
       {/* Developed Polaroid Spirit Photo featuring REAL HD Anime DIO Still! */}
       {photoReady && (
         <div
-          className="pointer-events-auto fixed bottom-24 sm:bottom-6 left-4 z-[95] w-68 max-w-[80vw] border-4 border-black bg-[#F7F3E8] p-3 pb-4 text-black shadow-[8px_8px_0_#000]"
-          style={{ animation: 'polaroidDevelop 0.65s ease-out forwards' }}
+          className="pointer-events-none fixed bottom-24 sm:bottom-6 left-4 z-[95] w-68 max-w-[80vw] border-4 border-black bg-[#F7F3E8] p-3 pb-4 text-black shadow-[8px_8px_0_#000]"
+          style={{ animation: 'polaroidDevelop 1.28s cubic-bezier(.19,.74,.39,1) forwards' }}
         >
           <div className="relative h-[min(22dvh,11rem)] w-full overflow-hidden border-[3px] border-black bg-[#0D051B]">
             <img
@@ -189,7 +208,7 @@ function SpiritPhoto({ onClose }: Pick<HermitRippleOverlayProps, 'onClose'>) {
       <style>{`
         @keyframes vineDraw { 0% { stroke-dashoffset: 1900; } 100% { stroke-dashoffset: 0; } }
         @keyframes polaroidDevelop {
-          0% { opacity: 0; filter: brightness(2.5) contrast(0.3); transform: translateY(24px) rotate(-8deg); }
+          0% { opacity: 0; filter: brightness(2.5) contrast(0.3); transform:translate(35vw,-27vh) rotate(14deg) scale(.1); }\n          30%,55% {opacity:1;filter:brightness(1);transform:translate(calc(50vw - 56%),calc(-43vh + 50%)) rotate(5deg) scale(1.08);}
           100% { opacity: 1; filter: brightness(1) contrast(1); transform: translateY(0) rotate(-3deg); }
         }
       `}</style>

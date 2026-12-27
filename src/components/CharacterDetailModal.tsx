@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AnimeStill, CharacterEntry, EasterEggType } from '../data/characters';
+import { MoriohShow } from './morioh/MoriohShow';
 import { playSignature } from '../utils/signature';
 import { AbilityStage, type Cue } from './AbilityStage';
 import { getSvgUrl } from '../data/svgRegistry';
@@ -102,6 +103,8 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   const holdTimerRef = useRef<number | null>(null);
 
   const [cue, setCue] = useState<Cue>({ count: 0, start: 0, quick: false });
+  const [show, setShow] = useState(false);
+  const endShow = useCallback(() => setShow(false), []);
   const swipe = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<number | undefined>(undefined);
@@ -176,11 +179,18 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     const py = y ?? (rect ? rect.top + rect.height/2 : window.innerHeight/2);
     if (egg === 'signature' || egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
       const now = performance.now();
-      const quick = character.id === 'kira_p4' && cue.count > 0 && !cue.quick && now - cue.start < 1650;
-      setCue({ count: cue.count + 1, start: now, quick });
+      const quick = character.id === 'kira_p4' && show && cue.count > 0 && !cue.quick && now - cue.start < 1650;
+      const origin=quick ? cue.origin : x===undefined||y===undefined?undefined:{u:x/window.innerWidth,v:y/window.innerHeight};
+      setCue({ count: character.id==='empress' && cue.count===6?1:cue.count + 1, start: now, quick, origin });
+      if (character.part===1 && egg==='hamon_ripple') {
+        if(voiceSrc)onPlayVoice(voiceSrc);
+        setShow(true);
+        return;
+      }
       if (egg === 'signature') {
         if (character.id === 'koichi') setStageMode('user');
-        playSignature(character.id, quick);
+        if (character.part!==2) setShow(true);
+        else playSignature(character.id);
         return;
       }
     }
@@ -196,7 +206,8 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     }
     if (voiceSrc) onPlayVoice(voiceSrc);
     if (egg === 'jotaro_ora') {
-      fireOraAt(x, y);
+      if (x===0 && y===0) fireOraAt();
+      else fireOraAt(x, y);
     } else if (egg === 'old_joseph_hermit') {
       onToggleHermit();
     } else if (egg === 'kakyoin_emerald') {
@@ -465,7 +476,9 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                     <button
                       type="button"
                       data-trigger={character.easterEgg.type}
-                      onClick={() => runEgg(character.easterEgg?.type, character.easterEgg?.voiceSrc)}
+                      onClick={event => runEgg(character.easterEgg?.type, character.easterEgg?.voiceSrc,
+                        character.id==='kira_p4' && event.detail ? event.clientX : undefined,
+                        character.id==='kira_p4' && event.detail ? event.clientY : undefined)}
                       className="manga-btn inline-flex flex-1 items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-black text-white"
                       style={{
                         backgroundColor: isPrimaryActive ? '#006446' : `color-mix(in srgb, ${character.accentColor} 66%, #160b2a)`,
@@ -728,6 +741,8 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
         </div>
       </motion.div>
 
+      {show && userSvg && <MoriohShow c={character} cue={cue} key={cue.count}
+        portrait={userSvg} onReplay={(x,y)=>runEgg(character.easterEgg?.type,character.easterEgg?.voiceSrc,x,y)} onFinish={endShow}/>}
       {/* Fullscreen HD Anime Still Lightbox */}
       {lightboxStill && (
         <div
