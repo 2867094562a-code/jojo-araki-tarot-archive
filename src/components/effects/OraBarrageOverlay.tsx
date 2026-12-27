@@ -36,20 +36,23 @@ export const OraBarrageOverlay: React.FC<OraBarrageOverlayProps> = ({
             left: `${b.x}%`,
             top: `${b.y}%`,
             transform: `translate(-50%, -50%) rotate(${b.angle}deg) scale(${b.scale})`,
-            animation: 'oraPop 0.55s ease-out forwards',
           }}
         >
-          {/* Violet Fist Impact Ring */}
-          <div className="absolute -inset-6 rounded-full border-4 border-[#B84DFF] bg-[#9B4DFF]/25 blur-[1px]" />
-          <div className="katakana-glyph relative whitespace-nowrap text-3xl sm:text-5xl text-[#E0AAFF]">
-            {b.text}
+          <div style={{ animation: 'oraPop 0.55s ease-out forwards' }}>
+            <svg aria-hidden="true" className="absolute left-1/2 top-1/2 w-[175%] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 240 138">
+              <path d="M4 35 77 51 43 14 98 39 110 1 134 38 213 6 176 48 238 43 181 73 223 105 158 91 174 133 127 103 91 135 84 97 3 123 56 77Z" fill="#7720CE" stroke="#190D2C" strokeWidth="4"/>
+              <path d="M22 47 98 64 72 38 111 54 114 20 129 55 185 30 156 61 211 54 158 76 184 90 149 81 155 106 126 86 98 116 95 87 31 109 75 75Z" fill="#FFD759"/>
+            </svg>
+            <div className="katakana-glyph relative whitespace-nowrap text-3xl sm:text-5xl text-[#FAEEFF]">
+              {b.text}
+            </div>
           </div>
         </div>
       ))}
 
       {/* Live Combo Counter */}
       {combo > 0 && (
-        <div className="pointer-events-auto fixed top-6 right-6 flex items-center gap-3 border-4 border-black bg-[#6E1DFF] px-5 py-2.5 text-white shadow-[6px_6px_0_#000]">
+        <div className="pointer-events-auto fixed top-[max(1rem,env(safe-area-inset-top))] right-4 flex items-center gap-3 border-4 border-black bg-[#6E1DFF] px-3 sm:px-5 py-2.5 text-white shadow-[6px_6px_0_#000]">
           <div>
             <div className="text-[11px] font-black tracking-widest text-[#FFD23F]">
               STAR PLATINUM BARRAGE
@@ -61,7 +64,7 @@ export const OraBarrageOverlay: React.FC<OraBarrageOverlayProps> = ({
           <button
             type="button"
             onClick={onReset}
-            className="border-2 border-black bg-[#FFD23F] p-1.5 text-black hover:bg-white"
+            className="border-2 border-black bg-[#FFD23F] p-2.5 text-black hover:bg-white"
             title="重置连击"
           >
             <X className="h-4 w-4" />
@@ -75,7 +78,7 @@ export const OraBarrageOverlay: React.FC<OraBarrageOverlayProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {/* Minimal Stylized Jotaro Hat Brim Pull Icon */}
-              <svg viewBox="0 0 110 74" className="h-16 w-24 shrink-0">
+              <svg viewBox="0 0 110 74" className="h-10 w-14 sm:h-16 sm:w-24 shrink-0">
                 <path
                   d="M12 42 L24 14 L84 14 L96 42 Z"
                   fill="#191628"
@@ -88,7 +91,7 @@ export const OraBarrageOverlay: React.FC<OraBarrageOverlayProps> = ({
               </svg>
               <div>
                 <div className="text-xs font-black tracking-widest text-[#00F59B]">
-                  连击达成 · 拉帽檐特写
+                  白金之星 · 连击达成
                 </div>
                 <div className="araki-title text-3xl sm:text-4xl italic text-[#FFD23F]">
                   やれやれだぜ
@@ -111,9 +114,9 @@ export const OraBarrageOverlay: React.FC<OraBarrageOverlayProps> = ({
 
       <style>{`
         @keyframes oraPop {
-          0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-14deg); }
-          25% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(5deg); }
-          100% { opacity: 0; transform: translate(-50%, -75%) scale(1.42) rotate(-6deg); }
+          0% { opacity: 0; transform: scale(0.45) rotate(-14deg); }
+          25% { opacity: 1; transform: scale(1.18) rotate(5deg); }
+          100% { opacity: 0; transform: translateY(-25%) scale(1.42) rotate(-6deg); }
         }
       `}</style>
     </div>

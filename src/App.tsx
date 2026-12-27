@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { Clock, Dices, Lock, Palette, Search, Sparkles, Volume2, VolumeX, Zap } from 'lucide-react';
+
+import { Dices, Palette, Search, Volume2, VolumeX } from 'lucide-react';
 import { jojoSound } from './utils/jojoSoundEngine';
 import {
   getImmediateCachedUrl,
@@ -16,8 +16,8 @@ import {
   type EasterEggType,
   type JojoPart,
 } from './data/characters';
-import { hasSvgAsset, listDiscoveredSvgIds } from './data/svgRegistry';
-import { MangaBackdrop } from './components/MangaBackdrop';
+import { getSvgUrl, hasSvgAsset, listDiscoveredSvgIds } from './data/svgRegistry';
+import './archive.css'
 import { CharacterCard } from './components/CharacterCard';
 import { SealedTarotCard } from './components/SealedTarotCard';
 import { TarotFlipOverlay } from './components/TarotFlipOverlay';
@@ -31,7 +31,7 @@ import { CrossfireOverlay } from './components/effects/CrossfireOverlay';
 import { HamonRippleOverlay, type HamonWave } from './components/effects/HamonRippleOverlay';
 import { ExpandedCharacterEggOverlay } from './components/effects/ExpandedCharacterEggOverlay';
 
-type PartFilter = 'all' | JojoPart | 'sealed' | 'eggs';
+type PartFilter = 'all' | JojoPart;
 type CampFilter = 'all' | Camp;
 type PaletteTheme = 'palette-daylight' | 'palette-classic' | 'palette-bizarre' | 'palette-crimson';
 
@@ -108,21 +108,7 @@ export default function App() {
     () => CHARACTERS.reduce((acc, c) => acc + c.animeStills.length, 0),
     []
   );
-  const sealedCount = CHARACTERS.length - unlockedCharacters.length;
 
-  // URL Hash Sync (#/char/<id>) — Full-stack shareable deep-link support!
-  useEffect(() => {
-    const syncFromHash = () => {
-      const m = window.location.hash.match(/^#\/char\/([a-z0-9_]+)$/i);
-      if (m) {
-        const found = unlockedCharacters.find((c) => c.id === m[1]);
-        if (found) setSelectedChar(found);
-      }
-    };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
-  }, [unlockedCharacters]);
 
   const openCharacterDirect = useCallback((char: CharacterEntry) => {
     preloadCharacterAudio(char);
@@ -194,20 +180,13 @@ export default function App() {
   );
 
   const filteredCharacters = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase().replace(/[·\s]+/g,'');
     return CHARACTERS.filter((c) => {
-      const unlocked = hasSvgAsset(c.svgId);
-      if (partFilter === 'sealed') {
-        if (unlocked) return false;
-      } else if (partFilter === 'eggs') {
-        if (!unlocked || !c.easterEgg) return false;
-      } else if (partFilter !== 'all' && c.part !== partFilter) {
-        return false;
-      }
+      if (partFilter !== 'all' && c.part !== partFilter) return false;
       if (campFilter !== 'all' && c.camp !== campFilter) return false;
       if (q) {
         const hay = `${c.name} ${c.enName} ${c.jpName} ${c.tarotName} ${c.stand?.name ?? ''} ${c.stand?.enName ?? ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (!hay.replace(/[·\s]+/g,'').includes(q)) return false;
       }
       return true;
     });
@@ -216,6 +195,7 @@ export default function App() {
   const resetAllEffects = useCallback(() => {
     setTimeStopMode(null);
     setOraBursts([]);
+    setReroBursts([]);
     setOraCombo(0);
     setOraShaking(false);
     setShowYareYare(false);
@@ -230,10 +210,24 @@ export default function App() {
     document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro', 'void-devouring', 'void-restoring', 'magnet-chaos');
   }, []);
 
+  useEffect(() => {
+    const syncFromHash = () => {
+      const id = window.location.hash.match(/^#\/char\/([a-z0-9_]+)$/i)?.[1];
+      const next = unlockedCharacters.find(c => c.id === id) ?? null;
+      resetAllEffects();
+      stopVoice();
+      setSelectedChar(next);
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [resetAllEffects, stopVoice, unlockedCharacters]);
+
   const drawFortuneTarot = useCallback(() => {
     if (unlockedCharacters.length === 0) return;
-    const pool = unlockedCharacters.filter((c) => c.id !== selectedChar?.id);
-    const pick = pool[Math.floor(Math.random() * pool.length)] ?? unlockedCharacters[0];
+    const choices = filteredCharacters.filter(c=>hasSvgAsset(c.svgId));
+    const pool = (choices.length ? choices : unlockedCharacters).filter((c) => c.id !== selectedChar?.id);
+    const pick = pool[Math.floor(Math.random() * pool.length)] ?? choices[0] ?? unlockedCharacters[0];
     preloadCharacterAudio(pick);
     setSelectedChar(null);
     setSpinningChar(pick);
@@ -241,7 +235,7 @@ export default function App() {
     if (firstVoice) {
       window.setTimeout(() => playVoice(firstVoice), 860);
     }
-  }, [unlockedCharacters, selectedChar, playVoice]);
+  }, [unlockedCharacters, filteredCharacters, selectedChar, playVoice]);
 
   const handleOraHit = useCallback((burst: OraBurst, nextCombo: number) => {
     setOraCombo(nextCombo);
@@ -272,280 +266,100 @@ export default function App() {
   const navigateUnlocked = useCallback(
     (delta: number) => {
       if (!selectedChar || unlockedCharacters.length === 0) return;
-      const idx = unlockedCharacters.findIndex((c) => c.id === selectedChar.id);
+      const view = filteredCharacters.some(c=>c.id===selectedChar.id) ? filteredCharacters.filter(c=>hasSvgAsset(c.svgId)) : unlockedCharacters;
+      const idx = view.findIndex((c) => c.id === selectedChar.id);
       if (idx === -1) return;
-      const nextChar = unlockedCharacters[(idx + delta + unlockedCharacters.length) % unlockedCharacters.length];
+      const nextChar = view[(idx+delta+view.length)%view.length];
+      stopVoice();
+      resetAllEffects();
       openCharacterDirect(nextChar);
     },
-    [selectedChar, unlockedCharacters, openCharacterDirect]
+    [selectedChar, filteredCharacters, unlockedCharacters, openCharacterDirect, resetAllEffects, stopVoice]
   );
 
+  const finishFlip=useCallback((char:CharacterEntry)=>{
+    setSpinningChar(null)
+    openCharacterDirect(char)
+  },[openCharacterDirect])
   const handleFinishTimeStop = useCallback(() => {
     setTimeStopMode(null);
   }, []);
 
   const currentPalette = PALETTE_CYCLE[paletteIdx];
-  const isDarkTheme = currentPalette.id === 'palette-classic';
+
 
   return (
     <div className={`${currentPalette.id} min-h-screen bg-[var(--surface-bg)] text-[var(--ink-primary)]`}>
       <div className="world-freezable relative min-h-screen">
-        <MangaBackdrop />
-
-        {/* ================================================================= */}
-        {/* BRIGHT ARAKI ART EXHIBITION MASTHEAD (DESKTOP + MOBILE READY!)    */}
-        {/* ================================================================= */}
-        <header className="relative z-10 border-b-4 border-black bg-[var(--surface-header)] shadow-[0_6px_0_#000]">
-          <div className="mx-auto max-w-7xl px-3 py-3.5 sm:px-6 sm:py-5 lg:px-8">
-            <div className="flex flex-col gap-3 sm:gap-4 xl:flex-row xl:items-center xl:justify-between">
-              {/* Left Editorial Title Block */}
-              <div className="min-w-0">
-                <div className="mb-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="border-2 border-black bg-[#FF1F7A] px-2 py-0.5 text-[10px] sm:text-[11px] font-black tracking-widest text-white shadow-[2px_2px_0_#000]">
-                    ARAKI TAROT ARCHIVE · V5
-                  </span>
-                  <span className="border-2 border-black bg-[#FFD23F] px-2 py-0.5 text-[10px] sm:text-[11px] font-black text-black shadow-[2px_2px_0_#000]">
-                    {discoveredSvgs.length} 份矢量 SVG · {totalStillsCount} 张原图 · {unlockedCharacters.length}/{CHARACTERS.length} 塔罗觉醒
-                  </span>
-                </div>
-
-                <h1 className="araki-title text-[clamp(1.38rem,5.4vw,2.55rem)] sm:whitespace-nowrap italic leading-tight text-white">
-                  JOJO 奇妙冒险{' '}
-                  <span className="text-[#FFD23F]">塔罗牌荒木图鉴</span>
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm font-bold text-[var(--ink-muted)]">
-                  第三部 38/38 全员觉醒！2:3 复古塔罗牌 3D 翻牌、剧集原图、原声台词、DIO 9秒/承太郎 5秒时停与 26+ 位专属互动彩蛋（全端触屏兼容）。
-                </p>
-              </div>
-
-              {/* Right Action Controls (Clean 2-Col Grid on Phones, Flex on Desktop!) */}
-              <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2 xl:justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMuted((m) => {
-                      const next = !m;
-                      jojoSound.setMuted(next);
-                      return next;
-                    });
-                  }}
-                  className={`manga-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] sm:px-3 sm:text-xs font-black ${
-                    muted ? 'bg-zinc-200 text-black' : 'bg-[#00F59B] text-black'
-                  }`}
-                  title="切换原声日语台词与时停音效开关"
-                >
-                  {muted ? <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-                  <span>{muted ? '音效：静音' : '声效：开启'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={drawFortuneTarot}
-                  className="manga-btn inline-flex items-center justify-center gap-1.5 bg-[#0284C7] px-2.5 py-2 text-[11px] sm:px-3.5 sm:text-xs font-black text-white"
-                  title="随机抽取今日守护塔罗牌，触发 3D 旋转翻牌并播放原声！"
-                >
-                  <Dices className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span>命运抽牌</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaletteIdx((i) => (i + 1) % PALETTE_CYCLE.length)}
-                  className="manga-btn col-span-2 inline-flex items-center justify-center gap-1.5 bg-[#FFD23F] px-3 py-2 text-[11px] sm:col-span-1 sm:px-3.5 sm:text-xs font-black text-black"
-                >
-                  <Palette className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span className="truncate">{currentPalette.label}</span>
-                  <span
-                    className="h-3 w-3 shrink-0 rounded-full border-2 border-black"
-                    style={{ backgroundColor: currentPalette.dot }}
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopVoice();
-                    const dio = unlockedCharacters.find((c) => c.id === 'dio_p3');
-                    if (dio) openCharacterDirect(dio);
-                    setTimeStopMode('dio');
-                  }}
-                  className="manga-btn inline-flex items-center justify-center gap-1.5 bg-[#FF1F7A] px-2.5 py-2 text-[11px] sm:px-3.5 sm:text-xs font-black text-white"
-                >
-                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span>DIO 9秒时停</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopVoice();
-                    const jotaro = unlockedCharacters.find((c) => c.id === 'jotaro');
-                    if (jotaro) openCharacterDirect(jotaro);
-                    setTimeStopMode('jotaro');
-                  }}
-                  className="manga-btn inline-flex items-center justify-center gap-1.5 bg-[#7C3AED] px-2.5 py-2 text-[11px] sm:px-3.5 sm:text-xs font-black text-white"
-                >
-                  <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span>承太郎 5秒时停</span>
-                </button>
-              </div>
+        <header className="press-shell">
+          <div className="press-top">
+            <span className="press-brand"><b>★</b> ARAKI <span>TAROT ARCHIVE</span></span>
+            <div className="press-tools">
+              <button type="button" aria-label={muted?'打开声音':'关闭声音'} aria-pressed={!muted} onClick={()=>{
+                if(!muted)stopVoice()
+                jojoSound.setMuted(!muted);setMuted(!muted)
+              }}>{muted?<VolumeX/>:<Volume2/>}<span>{muted?'静音':'声音'}</span></button>
+              <button type="button" title="切换图鉴配色" onClick={()=>setPaletteIdx(i=>(i+1)%PALETTE_CYCLE.length)}>
+                <Palette/><span>{currentPalette.label.split('（')[0]}</span><i style={{background:currentPalette.dot}}/>
+              </button>
+              <button type="button" onClick={drawFortuneTarot}><Dices/>命运抽牌</button>
             </div>
-
-            {/* Filter & Search Bar (Horizontally Scrollable Tabs on Phones!) */}
-            <div className="mt-3.5 flex flex-col gap-2.5 border-t-[3px] border-black pt-3 md:flex-row md:items-center md:justify-between">
-              <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
-                {(
-                  [
-                    { id: 'all', label: `全部塔罗 (${CHARACTERS.length})` },
-                    { id: 'eggs', label: `专属彩蛋 (${unlockedCharacters.filter((c) => c.easterEgg).length})` },
-                    { id: 3, label: `${PART_META[3].title}` },
-                    { id: 2, label: `${PART_META[2].title}` },
-                    { id: 1, label: `${PART_META[1].title}` },
-                    { id: 4, label: `${PART_META[4].title}` },
-                    { id: 'sealed', label: `黑影封印 (${sealedCount})` },
-                  ] as { id: PartFilter; label: string }[]
-                ).map((tab) => {
-                  const active = partFilter === tab.id;
-                  return (
-                    <button
-                      key={String(tab.id)}
-                      type="button"
-                      onClick={() => setPartFilter(tab.id)}
-                      className={`manga-btn inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs font-black ${
-                        active
-                          ? 'bg-[#00C882] text-black'
-                          : isDarkTheme
-                          ? 'bg-[#251347] text-purple-100 hover:bg-[#381C6B]'
-                          : 'bg-white text-[#12091F] hover:bg-[#FFF0B8]'
-                      }`}
-                    >
-                      {tab.id === 'sealed' && <Lock className="h-3.5 w-3.5" />}
-                      {tab.id === 'eggs' && <Zap className="h-3.5 w-3.5 fill-current" />}
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex shrink-0 overflow-hidden border-[3px] border-black bg-white shadow-[3px_3px_0_#000]">
-                  {(
-                    [
-                      { id: 'all', label: '全阵营' },
-                      { id: 'crusaders', label: '主角团' },
-                      { id: 'ally', label: '盟友' },
-                      { id: 'villain', label: '宿敌' },
-                    ] as { id: CampFilter; label: string }[]
-                  ).map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setCampFilter(c.id)}
-                      className={`px-2 py-1.5 text-[11px] sm:px-2.5 sm:text-xs font-black transition-colors ${
-                        campFilter === c.id
-                          ? 'bg-[#FFD23F] text-black'
-                          : 'text-[#12091F] hover:bg-[#F4EAD0]'
-                      }`}
-                    >
-                      {c.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="relative min-w-[140px] flex-1 sm:w-52 sm:flex-initial">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-[#7C3AED]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="搜索角色 / 塔罗 / 替身…"
-                    className="w-full border-[3px] border-black bg-white py-1.5 pr-3 pl-8 text-xs font-bold text-black placeholder-zinc-500 shadow-[3px_3px_0_#000] focus:border-[#FF1F7A] focus:outline-none"
-                  />
-                </div>
-              </div>
+          </div>
+          <div className="press-head">
+            <div className="press-copy">
+              <h1><span>JOJO</span>奇妙冒险</h1>
+              <div>塔罗人物图鉴 <b>✦</b> VOL. 01 — 04</div>
+            </div>
+            <div className="press-scenes" aria-label="各部主角">
+              {['jonathan','joseph_p2','jotaro','josuke_p4'].map((id,i)=>{
+                const hero=CHARACTERS.find(c=>c.id===id)!
+                return <button type="button" key={id} title={hero.partTitle+' · '+hero.name} aria-label={'查看'+hero.name}
+                  onClick={()=>setSpinningChar(hero)}><img src={getSvgUrl(hero.svgId)} alt=""/><b>0{i+1}</b></button>
+              })}
             </div>
           </div>
         </header>
-
-        {/* ================================================================= */}
-        {/* 2:3 TAROT DECK GALLERY (CRISP 2-COL MOBILE -> 4-COL DESKTOP!)     */}
-        {/* ================================================================= */}
-        <main className="relative z-10 mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-7 lg:px-8">
-          <div className="manga-box mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-panel)] px-3 py-2 sm:px-4 sm:py-2.5 halftone-card">
-            <div className="flex items-center gap-2 text-[11px] font-black sm:text-sm">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#FF1F7A]" />
-              <span>
-                点击任意已觉醒塔罗牌触发 <span className="border border-black bg-[#FFD23F] px-1.5 py-0.5 text-[10px] sm:text-[11px] text-black">3D 旋转翻牌</span> 展开动画原图、台词墙与专属能力彩蛋！
-              </span>
-            </div>
-            <span className="text-[11px] sm:text-xs font-black text-[#7C3AED]">
-              当前显示：{filteredCharacters.length} 张塔罗牌
-            </span>
+        <main className="press-main">
+          <div className="press-filters">
+            <nav aria-label="篇章">
+              {(['all',1,2,3,4] as PartFilter[]).map(key=><button key={key} type="button"
+                aria-pressed={partFilter===key} onClick={()=>{setPartFilter(key);setCampFilter('all');setSearchQuery('')}}>
+                {typeof key==='number'? <><em>0{key}</em>{PART_META[key].title.split(' · ')[1]}</>:'全部人物'}
+              </button>)}
+            </nav>
+            <label className="press-search"><Search size={17}/><input type="search" aria-label="搜索人物、替身、塔罗" placeholder="搜索人物、替身、塔罗" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}/></label>
           </div>
-
-          {filteredCharacters.length === 0 ? (
-            <div className="manga-box mx-auto max-w-md bg-[var(--surface-panel)] p-8 text-center">
-              <div className="text-2xl font-black text-[#FF1F7A]">ゴゴゴ……未找到匹配塔罗牌</div>
-              <button
-                type="button"
-                onClick={() => {
-                  setPartFilter('all');
-                  setCampFilter('all');
-                  setSearchQuery('');
-                }}
-                className="manga-btn mt-4 bg-[#FFD23F] px-4 py-2 text-xs font-black text-black"
-              >
-                重置全部筛选
-              </button>
+          <div className="press-index">
+            <div><strong>{String(filteredCharacters.length).padStart(2,'0')}</strong> 位角色 <i/> {filteredCharacters.reduce((n,c)=>n+c.animeStills.length,0)} 张剧照</div>
+            <div className="press-camps">
+              {([['all','全阵营'],['crusaders','主角团'],['ally','盟友'],['villain','宿敌']] as const).map(([key,label])=>
+                <button type="button" key={key} aria-pressed={campFilter===key} onClick={()=>setCampFilter(key)}>{label}</button>)}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-              {filteredCharacters.map((char) =>
-                hasSvgAsset(char.svgId) ? (
-                  <CharacterCard
-                    key={char.id}
-                    character={char}
-                    onSelect={(c) => {
-                      preloadCharacterAudio(c);
-                      setSpinningChar(c);
-                    }}
-                  />
-                ) : (
-                  <SealedTarotCard key={char.id} character={char} />
-                )
-              )}
-            </div>
-          )}
-
-          <footer className="manga-box mt-10 bg-[var(--surface-panel)] p-4 text-xs sm:flex sm:items-center sm:justify-between">
-            <div>
-              <div className="font-black text-[#FF1F7A]">
-                无缝扩展机制 · Drop-in SVG Auto-Unlock
-              </div>
-              <p className="mt-1 font-medium text-[var(--ink-muted)]">
-                将新绘制好的矢量文件（如 <code className="border border-black bg-[#FFD23F] px-1 text-black">hol_horse.svg</code>）放入{' '}
-                <code className="border border-black bg-white px-1 text-black">src/assets/svg/</code>，系统会自动解除黑影封印并升级为彩绘塔罗牌！
-              </p>
-            </div>
-            <div className="mt-2 shrink-0 font-serif font-black tracking-widest text-[#7C3AED] sm:mt-0">
-              TO BE CONTINUED ➡ PART 4
-            </div>
+          </div>
+          {filteredCharacters.length===0?
+            <div className="press-empty">没有符合条件的人物。<button type="button" onClick={()=>{setSearchQuery('');setCampFilter('all');setPartFilter('all')}}>清除筛选</button></div>:
+            <div className="press-grid">
+            {filteredCharacters.map(c=>hasSvgAsset(c.svgId)?<CharacterCard key={c.id} character={c}
+              onSelect={hero=>{preloadCharacterAudio(hero);setSpinningChar(hero)}}/>:<SealedTarotCard key={c.id} character={c}/>)}
+            </div>}
+          <footer className="press-footer">
+            <span>★ JOJO　/　{discoveredSvgs.length} 幅矢量画　·　{totalStillsCount} 张剧照</span>
+            <button type="button" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>回到顶部 ↑</button>
           </footer>
         </main>
+
 
         {/* 3D Double-Spin Tarot Flip Transition */}
         <TarotFlipOverlay
           character={spinningChar}
-          onSpinComplete={(char) => {
-            setSpinningChar(null);
-            openCharacterDirect(char);
-          }}
+          onSpinComplete={finishFlip}
         />
 
         {/* Character Double-Page Exhibition Modal */}
-        <AnimatePresence>
+        <>
           {selectedChar && (
             <CharacterDetailModal
+              key={selectedChar.id}
               character={selectedChar}
               onClose={closeCharacterModal}
               onPrev={() => navigateUnlocked(-1)}
@@ -577,7 +391,7 @@ export default function App() {
               onResetAllEffects={resetAllEffects}
             />
           )}
-        </AnimatePresence>
+        </>
       </div>
 
       {/* =================================================================== */}
@@ -595,6 +409,7 @@ export default function App() {
         showYareYare={showYareYare}
         onReset={() => {
           setOraBursts([]);
+    setReroBursts([]);
           setOraCombo(0);
           setOraShaking(false);
           setShowYareYare(false);

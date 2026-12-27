@@ -1,19 +1,42 @@
-# JOJO 奇妙冒险 · 塔罗牌荒木美学图鉴 (ARAKI TAROT ARCHIVE)
+# JOJO 奇妙冒险 · 塔罗人物图鉴
 
-> 100% 纯前端静态网站（React 19 + TypeScript + Tailwind CSS v4 + Vite + Web Audio API + Canvas 2D），零后端依赖，支持桌面端与手机端触屏体验。
+[线上主分支](https://2867094562a-code.github.io/jojo-araki-tarot-archive/) · React 19、TypeScript、Tailwind CSS、Vite、SVG、Canvas 2D 和 Web Audio
 
-## 在线访问（GitHub Pages）
-- **https://2867094562a-code.github.io/jojo-araki-tarot-archive/**
+## 图鉴内容
 
-## 核心亮点
-- **45 份纯矢量 SVG 角色与替身资产**：第一部《幻影之血》、第二部《战斗潮流》、第三部《星尘斗士》38/38 全员觉醒 + 第四部《不灭钻石》2 张黑影封印预告卡。
-- **2:3 复古塔罗牌与 3D 双圈旋转翻牌（720°）**：支持象牙昼光 / 薄荷品红 / 樱绯鎏金 / 暗紫夜战四套荒木配色突变主题。
-- **55 张原剧高清剧照 + 63 条 Whisper 反验日语原声**：点击剧照支持全屏灯箱，切换台词精准联动对应日语原声播放。
-- **31 位角色专属互动彩蛋**：包含 DIO 9 秒时停（第 7 秒压路机砸落）、承太郎 5 秒时停与欧拉连打、瓦尼拉·艾斯真实吞噬整个网页的黑洞与空间重构吐出、荷尔·荷斯追踪弹、小达比 `YES! YES! YES!` 读心、欧因哥＆波因哥预言漫画翻页器等。
-- **全端手机兼容**：适配 `375px–430px` 手机视口双列塔罗牌墙与全触屏交互。
+| 篇章 | 人物卡 | 剧照 |
+| --- | ---: | --- |
+| 幻影之血 | 8 | 沿用原图 |
+| 战斗潮流 | 9 | 沿用原图 |
+| 星尘斗士 | 21 | 42 张，含集数和时间码 |
+| 不灭钻石 | 10 | 20 张，含集数和时间码 |
 
-## 本地运行
-```bash
-npm install
+本版共 48 张人物卡、82 张剧照。64 份独立 SVG 包含 48 张人物立绘、究极卡兹、觉醒康一和 14 个替身。所有卡片有对应的能力或剧情互动。第四部收录仗助、康一、亿泰、形兆、玉美、露伴、由花子、重清、承太郎和吉良，每人都有一条日语原声。第三部和第四部的承太郎按不同造型分别收录。
+
+在搜索框输入中、日、英文角色名、替身或塔罗牌名。用左右箭头在当前筛选范围内翻页。点击立绘或彩蛋按钮，试试连续点击康一的觉醒切换、吉良的倒计时和重清的零钱累加。部分波纹角色还支持长按。点击剧照可放大，左右滑动或按方向键切换，按 Esc 返回。
+
+## 运行和验证
+
+```sh
+npm ci
 npm run dev
 ```
+
+生产构建与检查可依次运行以下命令。
+
+```sh
+npm run lint
+npm run build
+python scripts/check_art.py --strict
+npm run preview -- --host 127.0.0.1
+```
+
+预览启动后，另开终端运行 `python scripts/smoke_archive.py http://127.0.0.1:4173/`。如有端口占用，请使用预览服务实际显示的地址。浏览器检查需要 Python Playwright 和本地 Chrome。静态资源检查仅使用 Python 标准库。
+
+## 美术与数据
+
+- `src/assets/svg` 保存透明矢量图。浏览器按需加载各自独立的 SVG，避免渐变、裁切路径互相覆盖。人物脸部以浅肤色和轻鼻影为主，保留痣、伤疤和妆饰。
+- `python scripts/draw_p12.py`、`python scripts/draw_p3.py`、`node scripts/draw_p4.cjs` 分别重绘第一、二部人物，第三部人物，以及第四部人物和两部的独立替身。运行会重写相应 SVG。第四部原始绘图函数在 `scripts/morioh`。
+- `src/data/characters.ts` 合并旧卡、第四部资料与补充互动。第四部角色配置集中于 `src/data/morioh.ts`。替身参数参考 [Stand Eyecatches](https://jojowiki.com/Stand_Eyecatches)。
+- `scripts/stills34.py` 记录第三、四部的选帧和裁剪范围。重新提取需要本地片源、FFmpeg 和 Python，片源根目录可通过 `JOJO_SOURCE` 指定。正常开发与构建直接读取现成的 WebP 和语音，均无需原视频。
+- `src/components/AbilityStage.tsx` 管理双人构图、形态切换和局部互动。全屏彩蛋在 `src/components/effects`，卡墙样式在 `src/archive.css`。

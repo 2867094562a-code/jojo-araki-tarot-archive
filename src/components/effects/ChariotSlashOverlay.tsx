@@ -21,7 +21,7 @@ export const ChariotSlashOverlay: React.FC<ChariotSlashOverlayProps> = ({ active
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
       {/* Multi-angle high-speed silver rapier slashes */}
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="h-full w-full">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="h-full w-full motion-reduce:opacity-40">
         <defs>
           <linearGradient id="chariot_blade" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#38E8FF" stopOpacity="0" />
@@ -30,45 +30,27 @@ export const ChariotSlashOverlay: React.FC<ChariotSlashOverlayProps> = ({ active
             <stop offset="100%" stopColor="#38E8FF" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {SLASH_LINES.map((s, idx) => (
-          <g key={idx}>
-            <line
-              x1={s.x1}
-              y1={s.y1}
-              x2={s.x2}
-              y2={s.y2}
-              stroke="#000000"
-              strokeWidth={s.width + 6}
-              strokeDasharray="1900"
-              style={{
-                animation: `chariotSlice 0.72s ${s.delay} ease-out infinite`,
-              }}
-            />
-            <line
-              x1={s.x1}
-              y1={s.y1}
-              x2={s.x2}
-              y2={s.y2}
-              stroke="url(#chariot_blade)"
-              strokeWidth={s.width}
-              strokeDasharray="1900"
-              style={{
-                animation: `chariotSlice 0.72s ${s.delay} ease-out infinite`,
-              }}
-            />
+        {SLASH_LINES.map(({ delay, width, ...line }, idx) => (
+          <g
+            key={idx}
+            style={{ animation: `chariotSlice 0.92s ${delay} ease-out infinite both` }}
+          >
+            <line {...line} pathLength="1" strokeDasharray="1" stroke="#56E5FF" opacity=".32" strokeWidth={width * 3} />
+            <line {...line} pathLength="1" strokeDasharray="1" stroke="#13213D" strokeWidth={width + 5} />
+            <line {...line} pathLength="1" strokeDasharray="1" stroke="url(#chariot_blade)" strokeWidth={width} />
           </g>
         ))}
       </svg>
 
       {/* Speed Katakana Badge & Close */}
-      <div className="pointer-events-auto fixed bottom-6 right-6 z-[95] flex items-center gap-3">
+      <div className="pointer-events-auto fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:left-auto sm:right-6 z-[95] flex items-center justify-end gap-2">
         <div className="border-4 border-black bg-[#38E8FF] px-4 py-2 text-sm font-black text-black shadow-[5px_5px_0_#000]">
-          SILVER CHARIOT · 脱甲高速残影斩击中！
+          银色战车 · 残影斩
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="manga-btn inline-flex items-center gap-1 bg-[#FFD23F] px-3 py-2 text-sm font-black text-black"
+          className="manga-btn shrink-0 whitespace-nowrap min-h-11 inline-flex items-center gap-1 bg-[#FFD23F] px-3 py-2 text-sm font-black text-black"
         >
           <X className="h-4 w-4" />
           收回西洋剑
@@ -77,9 +59,9 @@ export const ChariotSlashOverlay: React.FC<ChariotSlashOverlayProps> = ({ active
 
       <style>{`
         @keyframes chariotSlice {
-          0% { stroke-dashoffset: 1900; opacity: 0.95; }
-          45% { stroke-dashoffset: 0; opacity: 1; }
-          100% { stroke-dashoffset: -1900; opacity: 0; }
+          0% { stroke-dashoffset: 1; opacity: 0.95; }
+          28% { stroke-dashoffset: 0; opacity: 1; }
+          68%, 100% { stroke-dashoffset: -1; opacity: 0; }
         }
       `}</style>
     </div>

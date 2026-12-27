@@ -1,8 +1,12 @@
+import { ADDITIONAL_EGGS, MORIOH } from './morioh'
+import { STILLS34 } from './stills34'
+
 export type JojoPart = 1 | 2 | 3 | 4;
 export type Camp = 'crusaders' | 'ally' | 'villain';
 export type StatGrade = 'A' | 'B' | 'C' | 'D' | 'E' | '?';
 
 export type EasterEggType =
+  | 'signature'
   | 'dio_timestop'         // DIO 9-second Time Stop + 7s Road Roller!
   | 'jotaro_timestop'      // Jotaro 5-second Star Platinum: The World!
   | 'jotaro_ora'           // Jotaro ORA barrage + Yare Yare Daze
@@ -121,7 +125,7 @@ export const PART_META: Record<JojoPart, { title: string; subtitle: string; colo
   1: { title: '第一部 · 幻影之血', subtitle: 'PHANTOM BLOOD', color: '#FF1F7A' },
 };
 
-export const CHARACTERS: CharacterEntry[] = [
+const LEGACY_CAST: CharacterEntry[] = [
   // =========================================================================
   // PART 3 — STARDUST CRUSADERS (UNLOCKED: 14)
   // =========================================================================
@@ -1155,76 +1159,6 @@ export const CHARACTERS: CharacterEntry[] = [
   },
 
   // =========================================================================
-  // PART 4 — DIAMOND IS UNBREAKABLE (SEALED TEASER CARDS -> TO BE CONTINUED!)
-  // =========================================================================
-  {
-    id: 'josuke_p4',
-    svgId: 'josuke_p4_sealed',
-    name: '东方仗助',
-    enName: 'JOSUKE HIGASHIKATA',
-    jpName: '東方 仗助',
-    part: 4,
-    partTitle: '不灭钻石',
-    camp: 'crusaders',
-    campLabel: '杜王町主角团',
-    tarotNumeral: 'DIU-I',
-    tarotName: 'CRAZY DIAMOND',
-    roleBadge: '第四部 · 预告封印',
-    accentColor: '#EC4899',
-    secondaryColor: '#38BDF8',
-    cardTint: '#FCE7F3',
-    paletteShiftFilter: 'hue-rotate(25deg) saturate(1.5)',
-    katakana: 'ドラララ',
-    quote: '咕噜咕噜咕噜……你刚才，是在说我的发型吗？！',
-    quoteJp: 'グレートだぜ……今、俺のこの頭のことなんつった！？',
-    quotes: [{ zh: 'グレートだぜ！只要有疯狂钻石在，任何破碎都能修复如初！', jp: 'グレートだぜ！' }],
-    animeStills: [],
-    bio: '第四部《不灭钻石》主角、守护杜王町的温柔高中生，拥有能修复一切破损物体与伤口的替身「疯狂钻石」，唯一逆鳞是绝不允许任何人嘲笑他的飞机头。',
-    famousScenes: ['第四部《不灭钻石》杜王町新篇章即将开启！'],
-    stand: {
-      name: '疯狂钻石',
-      jpName: 'クレイジー・ダイヤモンド',
-      enName: 'CRAZY DIAMOND',
-      tarotOrGod: '杜王町 · 黄金精神修复之拳',
-      abilitySummary: '拥有媲美白金之星的惊人破坏力与速度，并能将任何损毁物体与伤势恢复原状。',
-      stats: { power: 'A', speed: 'A', range: 'D', stamina: 'B', precision: 'B', potential: 'C' },
-    },
-  },
-  {
-    id: 'kira_p4',
-    svgId: 'kira_p4_sealed',
-    name: '吉良吉影',
-    enName: 'YOSHIKAGE KIRA',
-    jpName: '吉良 吉影',
-    part: 4,
-    partTitle: '不灭钻石',
-    camp: 'villain',
-    campLabel: '杜王町潜伏宿敌',
-    tarotNumeral: 'DIU-II',
-    tarotName: 'KILLER QUEEN',
-    roleBadge: '第四部 · 预告封印',
-    accentColor: '#9333EA',
-    secondaryColor: '#EC4899',
-    cardTint: '#F3E8FF',
-    paletteShiftFilter: 'hue-rotate(-40deg) saturate(1.5)',
-    katakana: 'カチッ',
-    quote: '我叫吉良吉影，33岁，只想过上如同植物一般平静的生活……',
-    quoteJp: 'わたしの名は『吉良吉影』年齢33歳……平穏な生活を望んでいるだけだ。',
-    quotes: [{ zh: '杀手皇后已经摸过这枚塔罗牌的门把手了……', jp: 'キラークイーンはすでにドアノブに触っている…' }],
-    animeStills: [],
-    bio: '潜伏于杜王町三十三年的优雅上班族连环杀手，携替身「杀手皇后」与「败者食尘」成为第四部最令人不寒而栗的宿敌。',
-    famousScenes: ['第四部《不灭钻石》杀手皇后封印解禁预告！'],
-    stand: {
-      name: '杀手皇后',
-      jpName: 'キラークイーン',
-      enName: 'KILLER QUEEN',
-      tarotOrGod: '杜王町 · 第一/二/三炸弹',
-      abilitySummary: '可将任何触碰之物转化为无痕炸弹，并拥有穿心攻击与逆转时间的败者食尘。',
-      stats: { power: 'A', speed: 'B', range: 'D', stamina: 'B', precision: 'B', potential: 'A' },
-    },
-  },
-
-  // =========================================================================
   // PART 2 — BATTLE TENDENCY (UNLOCKED: 9 + KARS ULTIMATE)
   // =========================================================================
   {
@@ -1955,3 +1889,9 @@ export const CHARACTERS: CharacterEntry[] = [
     },
   },
 ];
+
+export const CHARACTERS:CharacterEntry[] = [...MORIOH, ...LEGACY_CAST.map(person => ({
+  ...person,
+  animeStills: person.part === 3 ? STILLS34[person.id] ?? person.animeStills : person.animeStills,
+  easterEgg: person.easterEgg ?? ADDITIONAL_EGGS[person.id]
+}))]

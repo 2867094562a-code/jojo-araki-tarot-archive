@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw, X } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import './ExpandedCharacterEggOverlay.css';
+import { Pause, Play, RotateCcw, X } from 'lucide-react';
 import type { EasterEggType } from '../../data/characters';
 import { jojoSound } from '../../utils/jojoSoundEngine';
 
@@ -31,21 +32,6 @@ const RECEIPT_LINES = [
   '备注：不用找零了！(釣はいらねーぜ)',
 ];
 
-/**
- * V3 CINEMA-GRADE CANVAS 2D & REAL-DOM-PHYSICS EASTER EGG ENGINE
- * Includes:
- *  - Vanilla Ice Cream REAL Webpage-Devouring Black Hole!
- *  - Mariah REAL DOM Magnetic Pull + Canvas Arcs & Drawn Metal Props!
- *  - Dio P1 Canvas Recursive Fractal Frost!
- *  - Wamuu Canvas Dual Fluid Cyclones!
- *  - Kars Canvas Prism Rays + Light Blade + Drifting White Feathers!
- *  - J.Geil Canvas Floating Mirror Shards + Laser Ricochet + Spinning Coin!
- *  - D'Arby 3D Spinning Soul Chips + Interactive Raise Duel!
- *  - Steely Dan Live Thermal Receipt Printer + Star Platinum Fist Stamps!
- *  - Esidisi Canvas 500°C Boiling Heat -> 3s Waterfall Crying Flip!
- *  - Stroheim Canvas Tactical UV Sweep + Target HUD + Shell Rain!
- *  - Speedwagon High-Density Comic Danmaku + Spotlight Exit!
- */
 const THOTH_PAGES = [
   {
     page: 'PAGE 1 / 3 · 绝对预言',
@@ -76,11 +62,56 @@ const ATUM_QUESTIONS = [
   { q: '「莫非……左右双拳一起欧拉？！」', answer: 'YES' as const, sub: 'YES! YES! YES! YES! —— YES!!' },
 ];
 
+interface EffectLabel {
+  name: string;
+  title: string;
+  action: string;
+  ink: string;
+}
+
+const labels: Partial<Record<EasterEggType, EffectLabel>> = {
+  vanilla_void: { name: '亚空瘴气', title: '正在吞噬网页！', action: '拖动黑洞，点击吸入星屑', ink: '#ddbbff' },
+  mariah_magnet: { name: '巴斯提女神', title: 'ビビビッ！！强磁吸扯！', action: '拖动磁极，点击释放电弧', ink: '#59efff' },
+  dio_freeze: { name: '气化冷冻法', title: 'WRYYYYYY!!', action: '点按或拖动，在画面上凝结冰晶', ink: '#99efff' },
+  wamuu_sandstorm: { name: '风之流法', title: '神砂岚！！', action: '拖动双旋风，点按聚拢风眼', ink: '#88f3ff' },
+  kars_ultimate: { name: '究极生物', title: '辉彩滑刀！', action: '拖动光源，点击挥出光刃', ink: '#fff495' },
+  jgeil_mirror: { name: '倒吊男', title: '镜面光轨', action: '拖动硬币，改变最后一次折射', ink: '#ffdc60' },
+  esidisi_flame: { name: '怪焰王流法', title: '怪焰王大车轮！！', action: '拖动沸血，看艾斯迪斯如何冷静下来', ink: '#ff907e' },
+  stroheim_uv: { name: '紫外线照射装置', title: '德意志科学技术世界第一！！', action: '拖动瞄准镜，点击锁定照射', ink: '#9bdfff' },
+  hol_horse_bullet: { name: '皇帝', title: '枪比剑更强！', action: '移动手指引导子弹，点击再次开火', ink: '#ffce5b' },
+  ndoul_geb: { name: '盖布神', title: '四公里听声水刃！', action: '点按画面制造声响，引导水刃', ink: '#5bdeff' },
+  pet_shop_icicles: { name: '荷鲁斯神', title: '极寒冰锥雨！', action: '点击击碎冰锥，滑动扫开冰雨', ink: '#a5efff' },
+  enyaba_fog: { name: '正义', title: '浓雾已笼罩全镇！', action: '移动手指驱散雾气，引开骷髅', ink: '#76f7be' },
+};
+
 export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayProps> = ({
-  activeEgg,
-  onPlayVoice,
-  onClose,
+  activeEgg, onPlayVoice, onClose,
 }) => {
+  const [play, setPlay] = useState(0);
+  // The restoring animation must outlive the dialog but never another effect.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (activeEgg || !html.classList.contains('void-restoring')) return;
+    const finish = () => html.classList.remove('void-restoring');
+    const timer = window.setTimeout(finish, 760);
+    return () => { window.clearTimeout(timer); finish(); };
+  }, [activeEgg]);
+  if (!activeEgg || (!labels[activeEgg] && ![
+    'darby_chips', 'steely_receipt', 'speedwagon_commentary',
+    'alessi_sethan', 'darby_younger_yesno', 'boingo_thoth',
+  ].includes(activeEgg))) return null;
+  return <EffectScene key={activeEgg + play} activeEgg={activeEgg} onPlayVoice={onPlayVoice}
+    onClose={onClose} onReplay={() => setPlay(n => n + 1)} />;
+};
+
+type SceneProps = ExpandedCharacterEggOverlayProps & { activeEgg: EasterEggType; onReplay: () => void };
+
+function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const label = labels[activeEgg];
+  const [paused, setPaused] = useState(false);
+  const [stamped, setStamped] = useState(false);
+  const [press, setPress] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number }>({ x: 480, y: 320 });
   const [voidSwallowed, setVoidSwallowed] = useState(false);
@@ -91,18 +122,19 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
   const [thothIdx, setThothIdx] = useState(0);
   const [alessiShrunk, setAlessiShrunk] = useState(true);
 
-  // Manage REAL DOM physics classes & initial SFX
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    dialog.showModal();
+    const blockNav = (event: KeyboardEvent) => {
+      // Escape closes the effect only. Keep the character modal open behind it.
+      if (['Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.stopPropagation();
+    };
+    dialog.addEventListener('keydown', blockNav);
+    return () => { dialog.removeEventListener('keydown', blockNav); dialog.close(); };
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('void-devouring', 'void-restoring', 'magnet-chaos');
-    setVoidSwallowed(false);
-    setRaiseCount(1);
-    setReceiptStep(0);
-    setEsidisiPhase('boil');
-    setAtumIdx(2);
-    setThothIdx(0);
-    setAlessiShrunk(true);
-
     const timers: number[] = [];
 
     if (activeEgg === 'vanilla_void') {
@@ -125,6 +157,8 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
     } else if (activeEgg === 'enyaba_fog' || activeEgg === 'alessi_sethan') {
       jojoSound.playTarotSpin();
     } else if (activeEgg === 'steely_receipt') {
+      // A manual stamp can beat the printer. Passive viewers still see the ending.
+      timers.push(window.setTimeout(() => setStamped(true), RECEIPT_LINES.length * 240 + 2100));
       for (let i = 1; i <= RECEIPT_LINES.length; i++) {
         timers.push(
           window.setTimeout(() => {
@@ -144,54 +178,73 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
     };
   }, [activeEgg]);
 
-  // Cinema-Grade Canvas 2D Render Loop for Canvas-Powered Eggs
   useEffect(() => {
-    const canvasEggs: EasterEggType[] = [
-      'vanilla_void',
-      'mariah_magnet',
-      'dio_freeze',
-      'wamuu_sandstorm',
-      'kars_ultimate',
-      'jgeil_mirror',
-      'esidisi_flame',
-      'stroheim_uv',
-      'hol_horse_bullet',
-      'ndoul_geb',
-      'pet_shop_icicles',
-      'enyaba_fog',
-      'alessi_sethan',
-    ];
-    if (!activeEgg || !canvasEggs.includes(activeEgg)) return;
-
+    if (!label && activeEgg !== 'alessi_sethan') return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
 
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      pointerRef.current = { x: window.innerWidth * 0.65, y: window.innerHeight * 0.42 };
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const onMove = (e: MouseEvent) => {
-      pointerRef.current = { x: e.clientX, y: e.clientY };
-    };
-    const onTouch = (e: TouchEvent) => {
-      if (e.touches[0]) {
-        pointerRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frost = activeEgg === 'dio_freeze';
+    let W = 0, H = 0, scale = 1;
+    let raf = 0, last = 0;
+    const tStart = performance.now();
+    let touched = false;
+    let centerX = 0, centerY = 0;
+    const marks: {x: number; y: number; born: number}[] = [];
+    function resize() {
+      if (!canvas || !ctx) return;
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      const ratio = Math.min(window.devicePixelRatio, 1.8, Math.sqrt(3000000 / Math.max(W * H, 1)));
+      canvas.width = Math.round(W * ratio);
+      canvas.height = Math.round(H * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      scale = Math.min(1, W / 620, H / 550);
+      centerX = W * .5;
+      centerY = H * .5;
+      pointerRef.current = {x: W * .65, y: H * .42};
+      marks.length = 0;
+      touched = false;
+      invalidate();
+    }
+    const now = () => (performance.now() - tStart) / 1000;
+    function input(e: PointerEvent) {
+      if (!e.isPrimary || e.button > 0) return;
+      const {clientX: x, clientY: y} = e;
+      pointerRef.current = {x, y};
+      touched = true;
+      const prev = marks.at(-1);
+      const tap = e.type === 'pointerdown';
+      if (tap || ((frost || activeEgg === 'pet_shop_icicles') && e.buttons && (!prev || Math.hypot(x-prev.x, y-prev.y) > 58))) {
+        if (tap && e.isTrusted) canvas?.setPointerCapture(e.pointerId);
+        marks.push({x,y,born: now()});
+        if (marks.length > 8) marks.shift();
+        if (activeEgg === 'hol_horse_bullet') {
+          bullet.x = x > W / 2 ? 28 : W - 28;
+          bullet.y = .8 * H;
+          bulletTrail.length = 0;
+          jojoSound.playGunshot();
+        } else if (tap && (!prev || now() - prev.born > .18)) {
+          if (activeEgg === 'kars_ultimate') jojoSound.playMetallicSlash();
+          if (activeEgg === 'ndoul_geb') jojoSound.playWaterSlash();
+          if (activeEgg === 'pet_shop_icicles') jojoSound.playIceShatter();
+        }
       }
+      invalidate();
+    }
+    function invalidate() {
+      if (!raf && !document.hidden) raf = window.requestAnimationFrame(draw);
+    }
+    const visibility = () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else invalidate();
     };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('touchmove', onTouch, { passive: true });
-    window.addEventListener('touchstart', onTouch, { passive: true });
-
-    // State for new Canvas eggs (Emperor Bullet, Horus Icicles, Geb Drops)
+    const count = (n: number) => Math.round(n * (window.innerWidth < 600 ? .56 : 1));
+    // Seed particles once per activation.
     const bullet = { x: 80, y: window.innerHeight * 0.5, vx: 8, vy: -2 };
     const bulletTrail: { x: number; y: number }[] = [];
-    const icicles = Array.from({ length: 18 }, (_, i) => ({
+    const icicles = Array.from({ length: activeEgg === "pet_shop_icicles" ? 18 : 0 }, (_, i) => ({
       x: (i / 18) * window.innerWidth + Math.random() * 140,
       y: -Math.random() * window.innerHeight,
       len: 75 + Math.random() * 95,
@@ -199,11 +252,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
       speed: 11 + Math.random() * 10,
     }));
 
-    const tStart = performance.now();
-    let raf = 0;
-
-    // Pre-seeded particles per egg
-    const stars = Array.from({ length: 240 }, () => ({
+    const stars = Array.from({ length: activeEgg === "vanilla_void" ? count(220) : 0 }, () => ({
       ang: Math.random() * Math.PI * 2,
       rad: 80 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.72,
       spd: 0.018 + Math.random() * 0.04,
@@ -211,7 +260,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
       col: ['#C084FC', '#FFFFFF', '#FF1F7A', '#FFD23F', '#7C3AED'][Math.floor(Math.random() * 5)],
     }));
 
-    const feathers = Array.from({ length: 48 }, () => ({
+    const feathers = Array.from({ length: activeEgg === "kars_ultimate" ? count(42) : 0 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
       vx: -0.8 + Math.random() * 1.6,
@@ -220,7 +269,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
       size: 14 + Math.random() * 20,
     }));
 
-    const shells = Array.from({ length: 44 }, () => ({
+    const shells = Array.from({ length: activeEgg === "stroheim_uv" ? count(38) : 0 }, () => ({
       x: Math.random() * window.innerWidth,
       y: -Math.random() * window.innerHeight,
       vy: 5 + Math.random() * 8,
@@ -233,22 +282,35 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
       if (depth <= 0 || len < 4) return;
       const nx = x + Math.cos(ang) * len;
       const ny = y + Math.sin(ang) * len;
-      ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(nx, ny);
-      ctx.lineWidth = depth * 1.15;
-      ctx.stroke();
       drawFrostBranch(nx, ny, len * 0.68, ang + 0.48, depth - 1);
       drawFrostBranch(nx, ny, len * 0.68, ang - 0.48, depth - 1);
     };
 
-    const draw = (now: number) => {
-      const t = (now - tStart) / 1000;
-      const W = canvas.width;
-      const H = canvas.height;
-      const cx = W * 0.5;
-      const cy = H * 0.5;
+    const steer = ['vanilla_void','mariah_magnet','wamuu_sandstorm','kars_ultimate','stroheim_uv','ndoul_geb','enyaba_fog','esidisi_flame','alessi_sethan'].includes(activeEgg);
+    const shard = new Path2D('M-26 -34L28 -18L22 34L-28 22Z');
+    const feather = new Path2D('M-30 0Q-16 -17 26 -3L13 -1L21 3L11 3L14 8Q-8 12 -30 0Z');
+    const draw = (time: number) => {
+      raf = 0;
+      if (!W || !H || document.hidden) return;
+      if (time - last < (reduced ? 100 : 15)) { invalidate(); return; }
+      const frames = reduced ? .55 : Math.min(2.8, Math.max(.1, (time-last) * .06));
+      last = time;
+      const age = Math.max(0,(time - tStart) / 1000);
+      const t = reduced && !frost && activeEgg !== 'esidisi_flame' ? age * .1 : age;
+      const dest = pointerRef.current;
+      const tracking = touched && steer;
+      const chase = reduced ? 1 : 1 - Math.pow(.78, frames);
+      const offset = activeEgg==='enyaba_fog' ? (dest.x>W*.5 ? -95 : 95)*scale : 0;
+      centerX += ((tracking ? dest.x + offset : W * .5) - centerX) * chase;
+      centerY += ((tracking ? dest.y : H * .5) - centerY) * chase;
+      const cx = centerX, cy = centerY;
+      const pulse = Math.max(0, 1 - (age - (marks.at(-1)?.born ?? -2)) * 1.6);
       ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
 
       // 1. VANILLA ICE — CREAM BLACK HOLE ACCRETION DISK & MATTER SWALLOW!
       if (activeEgg === 'vanilla_void') {
@@ -258,8 +320,8 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
 
         // Spiraling sucked matter particles
         for (const s of stars) {
-          s.ang += s.spd * (1 + 240 / Math.max(40, s.rad));
-          s.rad -= 3.4 + (320 / Math.max(50, s.rad));
+          s.ang += frames * s.spd * (1 + 240 / Math.max(40, s.rad));
+          s.rad -= frames * (3.4 + 320 / Math.max(50, s.rad) + pulse*14);
           if (s.rad < 58) {
             s.rad = Math.max(W, H) * 0.68;
             s.ang = Math.random() * Math.PI * 2;
@@ -279,7 +341,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.globalAlpha = 1;
 
         // Glowing Purple-Magenta Accretion Halo
-        const haloR = 115 + Math.sin(t * 6) * 8;
+        const haloR = (115 + Math.sin(t * 6) * 8 + pulse*32) * scale;
         const rg = ctx.createRadialGradient(cx, cy, haloR * 0.7, cx, cy, haloR * 2.4);
         rg.addColorStop(0, '#000000');
         rg.addColorStop(0.32, 'rgba(168, 85, 247, 0.92)');
@@ -303,6 +365,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
       // 2. MARIAH — BASTET ELECTRIC ARCS + DRAWN FLYING METAL OBJECTS!
       else if (activeEgg === 'mariah_magnet') {
         // Electric Cyan Magnetic Field Rings
+        ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy);
         for (let r = 1; r <= 4; r++) {
           const rad = ((r * 130 - t * 190) % 520 + 520) % 520;
           ctx.strokeStyle = `rgba(56, 232, 255, ${(1 - rad / 520) * 0.75})`;
@@ -321,8 +384,8 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           for (let step = 1; step <= 6; step++) {
-            const dist = step * 58;
-            const j = (Math.random() - 0.5) * 32;
+            const dist = step * (58 + pulse*28);
+            const j = Math.sin(a*11 + step*5 + Math.floor(t*15)) * (16 + pulse*21);
             ctx.lineTo(cx + Math.cos(ang) * dist + j, cy + Math.sin(ang) * dist + j);
           }
           ctx.stroke();
@@ -365,8 +428,12 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           } else {
             // Steel Magnet U-bar
             ctx.fillStyle = '#EF4444';
-            ctx.fillRect(-12, -12, 24, 16);
-            ctx.strokeRect(-12, -12, 24, 16);
+            ctx.beginPath();
+            ctx.moveTo(-14,-15); ctx.lineTo(-14,1); ctx.arc(0,1,14,Math.PI,0,true);
+            ctx.lineTo(14,-15); ctx.lineTo(5,-15); ctx.arc(0,1,5,0,Math.PI);
+            ctx.lineTo(-5,-15); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f1f4ff';
+            ctx.fillRect(-13,-14,7,7); ctx.fillRect(6,-14,7,7);
           }
           ctx.restore();
         }
@@ -380,6 +447,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.strokeStyle = 'rgba(224, 247, 255, 0.92)';
         ctx.shadowColor = '#38E8FF';
         ctx.shadowBlur = 12;
+        ctx.beginPath();
         const corners = [
           [0, 0, 0.65],
           [W, 0, Math.PI - 0.65],
@@ -387,27 +455,32 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           [W, H, Math.PI + 0.65],
         ];
         for (const [x0, y0, baseAng] of corners) {
-          drawFrostBranch(x0, y0, 145 * growth, baseAng, 5);
-          drawFrostBranch(x0, y0, 125 * growth, baseAng + 0.32, 4);
-          drawFrostBranch(x0, y0, 125 * growth, baseAng - 0.32, 4);
+          drawFrostBranch(x0, y0, 145 * growth * scale, baseAng, 5);
+          drawFrostBranch(x0, y0, 125 * growth * scale, baseAng + 0.32, 4);
+          drawFrostBranch(x0, y0, 125 * growth * scale, baseAng - 0.32, 4);
         }
-        ctx.shadowBlur = 0;
+        for (const m of marks) {
+          const spread = Math.min(1,Math.max(0,age-m.born) * 4);
+          for (let i = 0; i < 6; i++) drawFrostBranch(m.x, m.y, 40*spread, i*Math.PI/3, 4);
+        }
+        ctx.lineWidth = 6; ctx.shadowBlur = 0; ctx.strokeStyle = '#0898bd99'; ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#e4feff'; ctx.stroke();
       }
 
       // 4. WAMUU — DIVINE SANDSTORM TWIN FLUID CYCLONES!
       else if (activeEgg === 'wamuu_sandstorm') {
         const centers = [
-          [W * 0.3, H * 0.52, 1],
-          [W * 0.7, H * 0.52, -1],
+          [cx - W * (.2 - pulse*.19), cy, 1],
+          [cx + W * (.2 - pulse*.19), cy, -1],
         ];
         for (const [vx, vy, dir] of centers) {
           for (let ring = 0; ring < 24; ring++) {
-            const r = 35 + ring * 11;
+            const r = (35 + ring * 11) * scale;
             const sa = t * 6.5 * dir + ring * 0.45;
             ctx.strokeStyle = ring % 2 === 0 ? 'rgba(56, 232, 255, 0.65)' : 'rgba(255, 210, 63, 0.55)';
             ctx.lineWidth = 3 + (ring % 3);
             ctx.beginPath();
-            ctx.arc(vx, vy, r, sa, sa + 1.45);
+            ctx.ellipse(vx, vy + (ring-12)*5*scale, r, r*.80, dir*.45, sa, sa + 1.45);
             ctx.stroke();
           }
         }
@@ -434,9 +507,9 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
 
         // Luminous drifting white Ultimate Wings feathers
         for (const f of feathers) {
-          f.x += f.vx + Math.sin(t * 2 + f.rot) * 0.9;
-          f.y += f.vy;
-          f.rot += 0.025;
+          f.x += frames * (f.vx + Math.sin(t * 2 + f.rot) * .9);
+          f.y += frames * f.vy;
+          f.rot += frames * .025;
           if (f.y > H + 30) {
             f.y = -30;
             f.x = Math.random() * W;
@@ -448,11 +521,10 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           ctx.strokeStyle = '#FFD23F';
           ctx.lineWidth = 1.5;
           ctx.shadowColor = '#FFFFFF';
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, f.size, f.size * 0.32, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.scale(f.size/30,f.size/30);
+          ctx.fill(feather);
+          ctx.stroke(feather);
+          ctx.beginPath(); ctx.moveTo(-32,1);ctx.lineTo(9,-2);ctx.stroke();
           ctx.restore();
         }
       }
@@ -465,7 +537,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           [W * 0.22, H * 0.78],
           [W * 0.82, H * 0.76],
           [W * 0.5, H * 0.16],
-          [W * 0.5, H * 0.52],
+          [touched ? dest.x : W * .5, touched ? dest.y : H * .52],
         ];
         // Draw floating mirror shards
         for (const [mx, my] of mirrors) {
@@ -475,18 +547,14 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           ctx.fillStyle = 'rgba(224, 247, 255, 0.85)';
           ctx.strokeStyle = '#000';
           ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(-26, -34);
-          ctx.lineTo(28, -18);
-          ctx.lineTo(22, 34);
-          ctx.lineTo(-28, 22);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.scale(scale,scale);ctx.fill(shard);ctx.stroke(shard);
+          ctx.clip(shard); ctx.fillStyle = '#ffffff';
+          ctx.rotate(.4);ctx.fillRect(-10,-44,10,90);ctx.fillRect(8,-44,3,90);
           ctx.restore();
         }
         // High-speed golden light beam ricocheting between mirrors!
-        const segIdx = Math.floor(t * 7) % (mirrors.length - 1);
+        const phase = (t * 4) % (mirrors.length - 1);
+        const segIdx = Math.floor(phase);
         ctx.strokeStyle = '#FFD23F';
         ctx.shadowColor = '#FFD23F';
         ctx.shadowBlur = 18;
@@ -495,10 +563,20 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         for (let i = 0; i <= segIdx + 1; i++) {
           const [mx, my] = mirrors[i];
           if (i === 0) ctx.moveTo(mx, my);
-          else ctx.lineTo(mx, my);
+          else if (i===segIdx+1) {
+            const [x0,y0]=mirrors[i-1];
+            ctx.lineTo(x0+(mx-x0)*(phase-segIdx),y0+(my-y0)*(phase-segIdx));
+          } else ctx.lineTo(mx,my);
         }
         ctx.stroke();
         ctx.shadowBlur = 0;
+        ctx.lineWidth=2;ctx.strokeStyle='#fffde2';ctx.stroke();
+        const [x,y]=mirrors[mirrors.length-1];
+        ctx.translate(x,y);ctx.rotate(.24);ctx.scale(.22+.78*Math.abs(Math.cos(4*t)),1);
+        ctx.fillStyle='#ffa522';ctx.strokeStyle='#23152a';ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(0,0,26,0,2*Math.PI);ctx.fill();ctx.stroke();
+        ctx.strokeStyle='#fff797';ctx.beginPath();ctx.arc(0,0,19,0,2*Math.PI);ctx.stroke();
+        ctx.fillStyle='#fff797';ctx.fillRect(-3,-13,6,26);
       }
 
       // 7. ESIDISI — 500°C BOILING BLOOD -> WATERFALL TEARS!
@@ -507,7 +585,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
           ctx.fillRect(0, 0, W, H);
           for (let i = 0; i < 24; i++) {
-            const bx = (i * 97 + t * 60) % W;
+            const bx = (i * 97 + t * 60 + cx) % W;
             const by = H - ((t * 220 + i * 73) % (H + 80));
             ctx.fillStyle = 'rgba(255, 90, 50, 0.72)';
             ctx.beginPath();
@@ -517,7 +595,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         } else if (t < 4.3) {
           // Twin Comic Crybaby Waterfalls!
           ctx.fillStyle = 'rgba(56, 232, 255, 0.72)';
-          for (const wx of [W * 0.24, W * 0.76]) {
+          for (const wx of [cx - W * .26, cx + W * .26]) {
             ctx.fillRect(wx - 28, 0, 56, H);
             ctx.strokeStyle = '#FFFFFF';
             ctx.lineWidth = 4;
@@ -534,7 +612,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
 
       // 8. STROHEIM — UV SWEEP LASER + TACTICAL HUD + SHELL CASING RAIN!
       else if (activeEgg === 'stroheim_uv') {
-        const beamY = ((Math.sin(t * 2.4) + 1) * 0.5) * H;
+        const beamY = touched ? cy : ((Math.sin(t * 2.4) + 1) * 0.5) * H;
         const lg = ctx.createLinearGradient(0, beamY - 90, 0, beamY + 90);
         lg.addColorStop(0, 'rgba(37, 99, 235, 0)');
         lg.addColorStop(0.5, 'rgba(56, 232, 255, 0.65)');
@@ -549,15 +627,22 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.strokeStyle = '#38E8FF';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 150, 0, Math.PI * 2);
+        const radius = (148-77*pulse)*scale;
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        for (let i=0; i<48; i++) {
+          const angle=i*Math.PI/24;
+          const len=i%12===0 ? 40 : i%3===0 ? 13 : 6;
+          ctx.moveTo(Math.cos(angle)*radius,Math.sin(angle)*radius);
+          ctx.lineTo(Math.cos(angle)*(radius-len),Math.sin(angle)*(radius-len));
+        }
         ctx.stroke();
         ctx.restore();
 
         // Falling Golden Brass Machine-Gun Shells
         for (const sh of shells) {
-          sh.y += sh.vy;
-          sh.x += sh.vx;
-          sh.rot += 0.14;
+          sh.y += frames * sh.vy;
+          sh.x += frames * sh.vx;
+          sh.rot += frames * .14;
           if (sh.y > H + 20) {
             sh.y = -20;
             sh.x = Math.random() * W;
@@ -583,10 +668,10 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         const dist = Math.hypot(dx, dy) || 1;
         const desiredVx = (dx / dist) * 14;
         const desiredVy = (dy / dist) * 14;
-        bullet.vx += (desiredVx - bullet.vx) * 0.10;
-        bullet.vy += (desiredVy - bullet.vy) * 0.10;
-        bullet.x += bullet.vx;
-        bullet.y += bullet.vy;
+        bullet.vx += (desiredVx - bullet.vx) * (1-Math.pow(.9,frames));
+        bullet.vy += (desiredVy - bullet.vy) * (1-Math.pow(.9,frames));
+        bullet.x += frames*bullet.vx;
+        bullet.y += frames*bullet.vy;
         bulletTrail.push({ x: bullet.x, y: bullet.y });
         if (bulletTrail.length > 42) bulletTrail.shift();
 
@@ -660,7 +745,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         }
 
         // Surging Aquamarine Geb Water-Claw Arc slashing across viewport!
-        const sweepX = ((t * 420) % (W + 300)) - 150;
+        const sweepX = touched ? cx+Math.sin(t*4)*16 : ((t*420)%(W+300))-150;
         const gGrad = ctx.createLinearGradient(sweepX - 80, H * 0.25, sweepX + 120, H);
         gGrad.addColorStop(0, '#FFFFFF');
         gGrad.addColorStop(0.4, '#42E8FF');
@@ -690,8 +775,9 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.fillStyle = 'rgba(14, 116, 178, 0.22)';
         ctx.fillRect(0, 0, W, H);
         for (const ic of icicles) {
-          ic.y += ic.speed;
-          ic.x += ic.speed * 0.28;
+          ic.y += ic.speed * frames;
+          ic.x += ic.speed * .28 * frames;
+          if (marks.some(m => age-m.born<.35 && Math.hypot(ic.x-m.x,ic.y-m.y)<96)) ic.y = H + ic.len + 1;
           if (ic.y > H + ic.len) {
             ic.y = -ic.len - Math.random() * 120;
             ic.x = Math.random() * (W + 200) - 180;
@@ -736,7 +822,8 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         }
         // Looming Justice Crowned Fog Skull at center-top!
         ctx.save();
-        ctx.translate(cx, cy - 35 + Math.sin(t * 2.2) * 14);
+        ctx.translate(cx, cy - 10 + Math.sin(t * 2.2) * 14);
+        ctx.scale(scale,scale);
         ctx.globalAlpha = 0.75;
         ctx.fillStyle = '#B4F2D4';
         ctx.strokeStyle = '#12081F';
@@ -758,7 +845,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.beginPath(); ctx.ellipse(-28, -4, 20, 15, 0.2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(28, -4, 20, 15, -0.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#00FF9D';
-        ctx.beginPath(); ctx.arc(-28, -4, 7, 0, Math.PI * 2); ctx.arc(28, -4, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-28, -4, 7, 0, Math.PI * 2); ctx.moveTo(35,-4);ctx.arc(28, -4, 7, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
@@ -782,12 +869,12 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.stroke();
 
         // Giant Sinister Glowing Sethan Eyes & Grin inside rising shadow!
-        const sy = H - rise * 0.42;
+        const sy = H - rise * .57 - 18;
         ctx.fillStyle = '#FFF470';
         ctx.beginPath(); ctx.ellipse(cx - 58, sy - 18, 28, 16, 0.24, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(cx + 58, sy - 18, 28, 16, -0.24, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#0D061A';
-        ctx.beginPath(); ctx.arc(cx - 52, sy - 18, 7, 0, Math.PI * 2); ctx.arc(cx + 52, sy - 18, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 52, sy - 18, 7, 0, Math.PI * 2); ctx.moveTo(cx+59,sy-18);ctx.arc(cx + 52, sy - 18, 7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFF470';
         ctx.beginPath();
         ctx.moveTo(cx - 75, sy + 20);
@@ -798,156 +885,104 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         ctx.restore();
       }
 
-      raf = window.requestAnimationFrame(draw);
+      ctx.restore();
+
+      // Local, short-lived tap accents stay out of the page layout.
+      for (const mark of marks) {
+        const u = Math.max(0, age-mark.born) / .62;
+        if (u>=1) continue;
+        ctx.save();
+        ctx.translate(mark.x,mark.y);
+        ctx.globalAlpha = 1-u;
+        ctx.strokeStyle = label?.ink ?? '#ffe687';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0,0,14+76*u,0,Math.PI*2);
+        ctx.stroke();
+        if (activeEgg === 'kars_ultimate') {
+          ctx.rotate(-.6+u*.16);
+          ctx.fillStyle = '#fff9b5';
+          ctx.beginPath();
+          ctx.moveTo(-W,24);ctx.lineTo(W,0);ctx.lineTo(4,-12);ctx.closePath();ctx.fill();
+          ctx.strokeStyle = '#f8d2ff';ctx.stroke();
+        } else {
+          for(let i=0;i<10;i++){
+            ctx.rotate(Math.PI/5);
+            ctx.fillStyle = i%2 ? '#fff' : label?.ink ?? '#ffe687';
+            const r=14+u*(64+i%3*34);
+            ctx.beginPath();ctx.moveTo(r,-4);ctx.lineTo(r+14,0);ctx.lineTo(r,4);ctx.closePath();ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+      if (activeEgg === 'enyaba_fog' && touched) {
+        const clear = ctx.createRadialGradient(dest.x,dest.y,4,dest.x,dest.y,95);
+        clear.addColorStop(0,'#ffffffa1');
+        clear.addColorStop(1,'#ffffff00');
+        ctx.save();
+        ctx.globalCompositeOperation='destination-out';
+        ctx.fillStyle=clear;
+        ctx.fillRect(dest.x-96,dest.y-96,192,192);
+        ctx.restore();
+      }
+      const waiting = frost ? age>=1.15 : activeEgg==='esidisi_flame' ? age>=4.3 : reduced && age>=2;
+      if (!waiting || pulse>0) invalidate();
     };
 
-    raf = window.requestAnimationFrame(draw);
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    canvas.addEventListener('pointermove', input);
+    canvas.addEventListener('pointerdown', input);
+    document.addEventListener('visibilitychange', visibility);
+    resize();
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('touchmove', onTouch);
-      window.removeEventListener('touchstart', onTouch);
+      observer.disconnect();
+      canvas.removeEventListener('pointermove', input);
+      canvas.removeEventListener('pointerdown', input);
+      document.removeEventListener('visibilitychange', visibility);
     };
-  }, [activeEgg]);
-
-  if (!activeEgg) return null;
+  }, [activeEgg, label]);
 
   const handleClose = () => {
-    const root = document.documentElement;
     if (activeEgg === 'vanilla_void') {
-      root.classList.remove('void-devouring');
-      root.classList.add('void-restoring');
+      document.documentElement.classList.remove('void-devouring');
+      document.documentElement.classList.add('void-restoring');
       jojoSound.playTimeResume();
-      window.setTimeout(() => root.classList.remove('void-restoring'), 760);
     }
-    root.classList.remove('magnet-chaos');
     onClose();
   };
 
+  const title = activeEgg==='esidisi_flame'
+    ? {boil:'怪焰王大车轮！！',cry:'呜哇哇哇气死我了！！',calm:'呼……冷静下来了！'}[esidisiPhase]
+    : voidSwallowed ? '整个网页已被吞入暗黑空间！' : label?.title;
+  const commentary = activeEgg === 'speedwagon_commentary';
   return (
-    <div className="pointer-events-none fixed inset-0 z-[94] overflow-hidden">
-      {/* Fullscreen Cinema Canvas 2D Layer */}
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-
-      {/* VANILLA ICE BLACK HOLE — REAL WEBPAGE SWALLOWED MESSAGE & SPIT-OUT BUTTON */}
-      {activeEgg === 'vanilla_void' && (
-        <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center">
-          <div className="text-xs font-black tracking-[0.28em] text-[#E9D5FF] drop-shadow-[2px_2px_0_#000]">
-            CREAM · ABSOLUTE DARK VOID
-          </div>
-          <div className="araki-title mt-2 text-4xl sm:text-6xl text-white">
-            {voidSwallowed ? '整个网页已被吞入暗黑空间！' : '亚空瘴气 · 正在吞噬网页！'}
-          </div>
-          <p className="mt-2 max-w-md text-sm font-bold text-purple-200 drop-shadow-[2px_2px_0_#000]">
-            「把你们一个接一个按顺序，全部播撒到漆黑的暗黑空间里去吧！」
-          </p>
-          <button
-            type="button"
-            onClick={handleClose}
-            className="pointer-events-auto manga-btn mt-7 inline-flex items-center gap-2 bg-[#FFD23F] px-6 py-3 text-base font-black text-black"
-          >
-            <RotateCcw className="h-5 w-5" />
-            吐出网页 / 空间重构还原
-          </button>
+    <dialog ref={dialogRef} data-egg={activeEgg}
+      className={`legacy-egg ${label ? 'legacy-egg--field' : 'legacy-egg--card'}`}
+      aria-label={label?.name ?? '角色彩蛋'}
+      onCancel={event => { event.preventDefault(); handleClose(); }}
+      style={{'--egg-accent':label?.ink ?? '#ffd23f'} as React.CSSProperties}>
+      {(label || activeEgg==='alessi_sethan') && <canvas aria-hidden ref={canvasRef} />}
+      {label && (
+        <div className="egg-sign" aria-live="polite">
+          <span>{label.name}</span>
+          <strong key={title}>{title}</strong>
+          <p>{label.action}</p>
         </div>
       )}
-
-      {/* MARIAH MAGNET CHAOS BANNER */}
-      {activeEgg === 'mariah_magnet' && (
-        <div className="fixed top-8 left-1/2 z-20 -translate-x-1/2">
-          <div className="manga-box-lg animate-ora-shake bg-[#FF1F7A] px-7 py-3 text-center text-white">
-            <div className="text-xs font-black tracking-widest text-[#FFD23F]">BASTET · REAL DOM MAGNETIC FIELD</div>
-            <div className="araki-title text-3xl sm:text-4xl">ビビビッ！！强磁吸扯全界面！</div>
-          </div>
-        </div>
-      )}
-
-      {/* DIO P1 FRACTAL FROST BANNER */}
-      {activeEgg === 'dio_freeze' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="manga-box-lg rotate-[-5deg] bg-[#0EA5E9] px-8 py-4 text-center text-white">
-            <div className="text-xs font-black tracking-widest text-[#FFD23F]">FRACTAL VAPORIZATION FREEZING</div>
-            <div className="araki-title text-6xl italic text-[#FFD23F]">WRYYYYYY!!</div>
-            <div className="mt-1 text-base font-black">「气化冷冻法——分形冰晶彻底冰封！」</div>
-          </div>
-        </div>
-      )}
-
-      {/* WAMUU SANDSTORM BANNER */}
-      {activeEgg === 'wamuu_sandstorm' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="manga-box-lg bg-[#0284C7] px-8 py-4 text-center text-white">
-            <div className="text-xs font-black tracking-widest text-[#FFD23F]">WIND MODE · DIVINE SANDSTORM</div>
-            <div className="araki-title text-5xl italic text-[#FFD23F]">神砂岚！！</div>
-          </div>
-        </div>
-      )}
-
-      {/* KARS ULTIMATE BANNER */}
-      {activeEgg === 'kars_ultimate' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="manga-box-lg bg-[#160B2A] px-8 py-5 text-center text-white">
-            <div className="text-xs font-black tracking-[0.26em] text-[#FFD23F]">ULTIMATE LIFEFORM · LIGHT MODE</div>
-            <div className="araki-title mt-1 text-5xl italic text-[#FFD23F]">究极生物 · 辉彩滑刀！</div>
-            <div className="mt-1 text-sm font-black text-[#00F59B]">「立于地球一切物种顶点的究极生命体诞生了！」</div>
-          </div>
-        </div>
-      )}
-
-      {/* J.GEIL MIRROR BANNER */}
-      {activeEgg === 'jgeil_mirror' && (
-        <div className="fixed top-10 left-1/2 -translate-x-1/2">
-          <div className="manga-box-lg bg-[#160B2A] px-7 py-3 text-center text-white">
-            <div className="text-xs font-black tracking-widest text-[#FFD23F]">HANGED MAN · LIGHT SPEED REFLECTION</div>
-            <div className="araki-title text-3xl text-[#FFD23F]">镜面光轨极速折射中！</div>
-          </div>
-        </div>
-      )}
-
-      {/* ESIDISI 500°C -> CRYING -> CALM BANNER */}
-      {activeEgg === 'esidisi_flame' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="manga-box-lg max-w-lg bg-[#FFF9E8] p-6 text-center text-black">
-            <div className="text-xs font-black tracking-widest text-[#DC2626]">
-              {esidisiPhase === 'boil'
-                ? '500°C 怪焰王流法 · 沸血热浪'
-                : esidisiPhase === 'cry'
-                ? '猛男反差 · 原地瀑布暴哭 3 秒！'
-                : '3 秒后 · 瞬间冷静完毕！'}
-            </div>
-            <div className="araki-title mt-1 text-4xl sm:text-5xl text-[#DC2626]">
-              {esidisiPhase === 'boil'
-                ? '怪焰王大车轮！！'
-                : esidisiPhase === 'cry'
-                ? '呜哇哇哇气死我了！！'
-                : '呼……冷静下来了！'}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* STROHEIM UV BANNER */}
-      {activeEgg === 'stroheim_uv' && (
-        <div className="flex h-full items-center justify-center">
-          <div className="manga-box-lg rotate-[-4deg] bg-[#2563EB] px-8 py-4 text-center text-white">
-            <div className="text-xs font-black tracking-widest text-[#FFD23F]">UV IRRADIATION · TACTICAL LOCK</div>
-            <div className="araki-title text-4xl sm:text-5xl text-[#FFD23F]">德意志科学技术世界第一！！</div>
-          </div>
-        </div>
-      )}
-
+      {!label && <section className="egg-content">
       {/* D'ARBY INTERACTIVE 3D SOUL POKER CHIPS PSYCHOLOGICAL DUEL */}
       {activeEgg === 'darby_chips' && (
         <div className="flex h-full w-full items-center justify-center">
           {Array.from({ length: 14 }).map((_, i) => (
             <div
               key={i}
-              className="absolute flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-[#FFD23F] font-serif text-xs font-black text-black shadow-[4px_4px_0_#000]"
+              aria-hidden className="egg-chip absolute flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-[#FFD23F] font-serif text-xs font-black text-black shadow-[4px_4px_0_#000]"
               style={{
                 left: `${7 + ((i * 7.2) % 86)}%`,
                 top: `${10 + ((i * 21) % 72)}%`,
-                animation: `chip3dSpin ${1.6 + (i % 3) * 0.5}s linear infinite`,
+                animation: `eggChipSpin ${1.6 + (i % 3) * 0.5}s linear infinite`,
               }}
             >
               SOUL
@@ -963,7 +998,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
             <div className="araki-title mt-1 text-4xl text-[#FFD23F]">
               {raiseCount >= 4 ? 'R-R-R-RAISE?!' : 'GOOD!'}
             </div>
-            <p className="mt-1.5 text-sm font-black">
+            <p aria-live="polite" className="mt-1.5 text-sm font-black">
               {raiseCount >= 4
                 ? '「连你母亲的灵魂都要加注？！达比心理防线彻底崩溃！」'
                 : `已加注 ${raiseCount} 枚灵魂筹码 — 继续施压击溃达比！`}
@@ -971,23 +1006,22 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
             <button
               type="button"
               onClick={() => {
-                setRaiseCount((c) => c + 1);
+                setRaiseCount((c) => c >= 4 ? 1 : c + 1);
                 jojoSound.playCameraFlash();
                 if (raiseCount === 3) onPlayVoice('./voices/darby_q2_jotaro_raise.mp3');
               }}
               className="manga-btn mt-3 bg-[#FF1F7A] px-5 py-2 text-sm font-black text-white"
             >
-              再加注！RAISE (×{raiseCount})
+              {raiseCount>=4 ? '再赌一轮' : `再加注！ RAISE (×${raiseCount})`}
             </button>
           </div>
-          <style>{`@keyframes chip3dSpin { 0%{transform:rotateY(0deg) translateY(0)} 50%{transform:rotateY(180deg) translateY(-20px)} 100%{transform:rotateY(360deg) translateY(0)} }`}</style>
         </div>
       )}
 
       {/* STEELY DAN LIVE THERMAL RECEIPT PRINTER + FIST STAMPS */}
       {activeEgg === 'steely_receipt' && (
         <div className="flex h-full w-full items-center justify-center">
-          <div className="pointer-events-auto manga-box-lg relative w-88 rotate-[2deg] bg-[#FFFDF6] p-5 font-mono text-black">
+          <div className="pointer-events-auto manga-box-lg relative w-88 rotate-[2deg] egg-paper bg-[#FFFDF6] p-5 font-mono text-black">
             <div className="mb-2 border-b-4 border-dashed border-black pb-2 text-center">
               <div className="text-xl font-black">三页半欧拉 · 实时小票</div>
             </div>
@@ -999,9 +1033,11 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
               ))}
             </div>
             {receiptStep >= RECEIPT_LINES.length && (
-              <div className="mt-3 rotate-[-8deg] border-4 border-[#7C3AED] px-3 py-1.5 text-center text-lg font-black text-[#7C3AED]">
-                ★ 欧拉拳印已盖章 · 欠账结清 ★
-              </div>
+              <button type="button" className="egg-stamp" data-stamped={stamped}
+                onClick={() => { setStamped(true); jojoSound.playCameraFlash(); }}
+                disabled={stamped}>
+                {stamped ? '欧拉！欠账结清' : '点按盖上欧拉拳印'}
+              </button>
             )}
           </div>
         </div>
@@ -1013,53 +1049,18 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
           {SPEEDWAGON_LINES.map((line, i) => (
             <div
               key={i}
-              className="manga-box absolute whitespace-nowrap px-4 py-1.5 text-base sm:text-xl font-black text-black"
+              className="egg-danmaku manga-box absolute whitespace-nowrap px-4 py-1.5 text-base sm:text-xl font-black text-black"
               style={{
-                top: `${8 + i * 10.5}%`,
+                top: `${2 + i * 12.25}%`,
                 left: '100%',
                 backgroundColor: i % 3 === 0 ? '#FFD23F' : i % 3 === 1 ? '#00F59B' : '#FFFDF6',
-                animation: `danmakuScroll ${4.4 + (i % 3) * 0.9}s ${i * 0.32}s linear infinite`,
+                animation: `eggScroll ${8.5 + (i % 3) * 0.9}s ${-(i % 3) * 1.2-1}s linear infinite`,
+                animationPlayState: paused ? 'paused' : 'running',
               }}
             >
-              🎩 史比特瓦根解说：「{line}」
+              史比特瓦根「{line}」
             </div>
           ))}
-          <style>{`@keyframes danmakuScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-220vw)} }`}</style>
-        </div>
-      )}
-
-      {/* ================================================================= */}
-      {/* 7 NEWLY UNLOCKED PART 3 VILLAIN INTERACTIVE & CINEMA EGGS         */}
-      {/* ================================================================= */}
-
-      {/* HOL HORSE — THE EMPEROR TRACKING BULLET HUD */}
-      {activeEgg === 'hol_horse_bullet' && (
-        <div className="fixed top-6 left-1/2 z-20 w-[92vw] max-w-md -translate-x-1/2">
-          <div className="manga-box-lg bg-[#FFF2DC] px-5 py-3 text-center text-black">
-            <div className="text-[11px] font-black tracking-widest text-[#D97706]">THE EMPEROR · STAND BULLET</div>
-            <div className="araki-title text-2xl sm:text-3xl text-[#12091F]">枪比剑更强！弧线追踪弹！</div>
-            <div className="mt-0.5 text-xs font-bold text-[#523F6B]">移动鼠标或手指滑屏，皇帝子弹将实时拐弯追踪！</div>
-          </div>
-        </div>
-      )}
-
-      {/* N'DOUL — GEB DESERT SONAR BANNER */}
-      {activeEgg === 'ndoul_geb' && (
-        <div className="fixed top-6 left-1/2 z-20 w-[92vw] max-w-md -translate-x-1/2">
-          <div className="manga-box-lg bg-[#0C4A6E] px-5 py-3 text-center text-white">
-            <div className="text-[11px] font-black tracking-widest text-[#7DD3FC]">EGYPTIAN GOD · GEB HYDRO CLAW</div>
-            <div className="araki-title text-2xl sm:text-3xl text-[#FFD23F]">盖布神 · 四公里听声水刃！</div>
-          </div>
-        </div>
-      )}
-
-      {/* PET SHOP — HORUS ICICLE STORM BANNER */}
-      {activeEgg === 'pet_shop_icicles' && (
-        <div className="fixed top-6 left-1/2 z-20 w-[92vw] max-w-md -translate-x-1/2">
-          <div className="manga-box-lg bg-[#0369A1] px-5 py-3 text-center text-white">
-            <div className="text-[11px] font-black tracking-widest text-[#BAE6FD]">HORUS · SUB-ZERO ICICLE BARRAGE</div>
-            <div className="araki-title text-2xl sm:text-3xl text-[#FFD23F]">荷鲁斯神 · 极寒巨型冰锥雨！</div>
-          </div>
         </div>
       )}
 
@@ -1074,7 +1075,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
             />
             <div className="text-xs font-black tracking-widest text-[#059669]">ATUM · 亚图姆神灵魂问答</div>
             <div
-              className={`araki-title mt-1 text-4xl sm:text-5xl ${
+              key={press} aria-live="polite" className={`egg-verdict araki-title mt-1 text-4xl sm:text-5xl ${
                 ATUM_QUESTIONS[atumIdx].answer === 'YES' ? 'text-[#059669]' : 'text-[#E11D48]'
               }`}
             >
@@ -1085,9 +1086,11 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
               {ATUM_QUESTIONS.map((item, idx) => (
                 <button
                   key={idx}
+                  aria-pressed={atumIdx===idx}
                   type="button"
                   onClick={() => {
                     setAtumIdx(idx);
+                    setPress(n=>n+1);
                     jojoSound.playArcadeYesNo(item.answer === 'YES');
                     if (item.answer === 'NO') onPlayVoice('./voices/darby_younger_q2_nonono.mp3');
                   }}
@@ -1099,16 +1102,6 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ENYABA — JUSTICE FOG BANNER */}
-      {activeEgg === 'enyaba_fog' && (
-        <div className="fixed bottom-20 left-1/2 z-20 w-[92vw] max-w-md -translate-x-1/2">
-          <div className="manga-box-lg bg-[#2E1065] px-5 py-3 text-center text-white">
-            <div className="text-[11px] font-black tracking-widest text-[#6EE7B7]">TAROT XI · JUSTICE FOG</div>
-            <div className="araki-title text-2xl sm:text-3xl text-[#FFD23F]">正义浓雾已笼罩全镇！</div>
           </div>
         </div>
       )}
@@ -1133,7 +1126,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
               alt="Thoth Manga"
               className="mb-3 h-40 w-full border-[3px] border-black object-cover"
             />
-            <div className="araki-title text-2xl sm:text-3xl text-[#12091F]">{THOTH_PAGES[thothIdx].title}</div>
+            <div key={thothIdx} aria-live="polite" className="egg-flip araki-title text-2xl sm:text-3xl text-[#12091F]">{THOTH_PAGES[thothIdx].title}</div>
             <p className="mt-1.5 text-xs sm:text-sm font-bold leading-relaxed text-[#3B2C52]">
               {THOTH_PAGES[thothIdx].caption}
             </p>
@@ -1156,7 +1149,7 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         <div className="flex h-full w-full items-center justify-center p-4">
           <div
             className="pointer-events-auto manga-box-lg bg-[#2E1065] p-5 text-center text-white transition-transform duration-500"
-            style={{ transform: alessiShrunk ? 'scale(0.68) rotate(-3deg)' : 'scale(1) rotate(0deg)' }}
+            style={{ transform: alessiShrunk ? 'scale(0.8) rotate(-3deg)' : 'scale(1) rotate(0deg)' }}
           >
             <div className="text-xs font-black tracking-widest text-[#FFF470]">SETHAN · 赛特神暗影幼化</div>
             <div className="araki-title mt-1 text-3xl sm:text-4xl text-[#FFF470]">
@@ -1181,17 +1174,21 @@ export const ExpandedCharacterEggOverlay: React.FC<ExpandedCharacterEggOverlayPr
         </div>
       )}
 
-      {/* Universal Close Button (for all non-void eggs) */}
-      {activeEgg !== 'vanilla_void' && (
-        <button
-          type="button"
-          onClick={handleClose}
-          className="pointer-events-auto manga-btn fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[98] inline-flex items-center gap-1.5 bg-[#FFD23F] px-4 py-2 text-xs sm:text-sm font-black text-black"
-        >
-          <X className="h-4 w-4" />
-          关闭彩蛋特效
+      </section>}
+      <footer className="egg-controls">
+        {commentary ? (
+          <button type="button" onClick={()=>setPaused(v=>!v)} aria-pressed={paused}>
+            {paused ? <Play/> : <Pause/>}{paused ? '继续解说' : '暂停解说'}
+          </button>
+        ) : (
+          <button type="button" onClick={onReplay}>
+            <RotateCcw/>重播
+          </button>
+        )}
+        <button type="button" onClick={handleClose}>
+          <X/>{activeEgg==='vanilla_void' ? '吐出网页' : '关闭彩蛋特效'}
         </button>
-      )}
-    </div>
+      </footer>
+    </dialog>
   );
-};
+}

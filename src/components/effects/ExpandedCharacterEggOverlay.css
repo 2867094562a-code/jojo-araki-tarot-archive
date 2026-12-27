@@ -1,0 +1,183 @@
+/* Place the readout and controls at the edges of the stage. The page behind
+   it stays visible, but the native dialog prevents accidental click-through. */
+.legacy-egg {
+  --egg-gap:clamp(14px,2.2vw,30px);
+  margin:0;
+  padding:0;
+  border:0;
+  inset:0;
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  max-height:none;
+  overflow:hidden;
+  overscroll-behavior:contain;
+  background:transparent;
+  color:white;
+  isolation:isolate;
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+.legacy-egg::backdrop {
+  background:radial-gradient(ellipse at center,#10091b22 5%,#0f072edb 130%);
+}
+.legacy-egg--card::backdrop {background:#0f0922ad}
+.legacy-egg > canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  touch-action:none;
+  cursor:crosshair;
+}
+.legacy-egg .egg-sign {
+  position:absolute;
+  top:calc(env(safe-area-inset-top,0px) + var(--egg-gap));
+  left:calc(env(safe-area-inset-left,0px) + var(--egg-gap));
+  max-width:calc(100% - var(--egg-gap)*2 - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  pointer-events:none;
+  user-select:none;
+  border-left:6px solid var(--egg-accent);
+  background:linear-gradient(99deg,#110d22fa 35%,#110d22c4 80%,#100a2010);
+  padding:12px clamp(16px,6vw,70px) 13px 16px;
+  clip-path:polygon(0 0,100% 0,93% 77%,96% 77%,92% 100%,0 100%);
+  animation:eggSign .32s cubic-bezier(.18,.74,.27,1) both;
+}
+.egg-sign span {
+  display:inline-block;
+  color:#171121;
+  background:var(--egg-accent);
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.13em;
+  transform:skewX(-8deg);
+  padding:2px 9px;
+}
+.egg-sign strong {
+  display:block;
+  font-weight:1000;
+  font-size:clamp(22px,3.2vw,38px);
+  line-height:1.23;
+  font-style:italic;
+  margin:6px 0;
+  letter-spacing:-.035em;
+  color:#fffbee;
+  text-shadow:2px 3px #060310,4px 4px #932346;
+  text-wrap:balance;
+}
+.egg-sign p {font-size:clamp(12px,1.2vw,15px);font-weight:700;color:var(--egg-accent)}
+.legacy-egg .egg-controls {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  right:calc(env(safe-area-inset-right,0px) + var(--egg-gap));
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--egg-gap));
+  z-index:2;
+}
+.egg-controls button, .egg-stamp {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:14px;
+  min-height:44px;
+  font-weight:900;
+  padding:8px 14px;
+  border:3px solid #110b20;
+  color:#12091f;
+  background:#fff9e8;
+  box-shadow:4px 4px 0 #10081f;
+  cursor:pointer;
+  transition:transform .14s,box-shadow .14s;
+}
+.egg-controls button:last-child {background:var(--egg-accent)}
+.egg-controls svg {width:17px;height:17px;stroke-width:3}
+.egg-controls button:hover {transform:translate(-1px,-2px);box-shadow:5px 6px 0 #140b22}
+.egg-controls button:active {transform:translate(3px,3px);box-shadow:none}
+.legacy-egg button:focus-visible {outline:3px solid #48f6ff;outline-offset:3px}
+.legacy-egg .egg-content {
+  position:absolute;
+  inset:calc(var(--egg-gap) + env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) calc(var(--egg-gap) + env(safe-area-inset-bottom,0px) + 56px) env(safe-area-inset-left,0px);
+  overflow:hidden;
+  display:block;
+  pointer-events:none;
+}
+.egg-content > div {padding:12px}
+.egg-content .manga-box-lg {
+  max-width:min(444px,calc(100vw - 44px));
+  max-height:100%;
+  min-width:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overflow-wrap:anywhere;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  transform-origin:center;
+  animation:eggIn .26s cubic-bezier(.2,.85,.29,1.14) backwards;
+}
+.egg-content .manga-box-lg img {height:clamp(96px,22dvh,160px)}
+.egg-content .araki-title {font-size:clamp(21px,6vw,35px);line-height:1.23;text-wrap:balance}
+.egg-content .araki-title {text-shadow:1px 2px #0f0a21,-1px -1px #0f0a21,2px 3px #ff1f7a80}
+.egg-content .egg-flip,.egg-content .egg-verdict {text-shadow:2px 2px #cda92870;letter-spacing:normal}
+.egg-content p {line-height:1.6}
+.egg-content button {min-height:43px;text-wrap:balance;cursor:pointer}
+.egg-content .manga-btn[aria-pressed=true] {box-shadow:inset 0 -4px #f39a2b,3px 3px black}
+.egg-content .egg-chip {
+  background:repeating-conic-gradient(#fff3a1 0 8deg,#eeb224 8deg 30deg);
+  outline:double 4px #8e4a0b;
+  outline-offset:-10px;
+}
+.egg-stamp {margin:14px auto 6px;display:flex;justify-content:center;background:#ffca53;min-width:86%;max-width:100%}
+.egg-stamp:disabled {
+  color:#aa1849;
+  font-size:19px;
+  cursor:default;
+  background:transparent;
+  transform:rotate(-6deg);
+  box-shadow:none;
+  border:4px double currentColor;
+  animation:eggStamp .24s ease-out;
+}
+.egg-paper {min-height:min(370px,100%)}
+.egg-sign strong,.egg-verdict {animation:eggStamp .25s ease-out}
+.egg-flip {animation:eggFlip .31s ease-out;transform-origin:0 50%}
+.egg-danmaku {
+  will-change:transform;
+  font-size:clamp(12px,2.9dvh,22px);
+  line-height:1.3;
+  padding:clamp(1px,1dvh,7px) 14px;
+  box-shadow:4px 5px #130a1c;
+}
+@media(max-height:510px) {
+  .egg-content .manga-box-lg {rotate:0deg;padding:12px}
+  .egg-content .manga-box-lg img {height:72px}
+  .legacy-egg .egg-sign {padding:8px 40px 8px 10px}
+  .egg-sign strong {font-size:22px;margin:3px 0}
+  .egg-sign p {font-size:12px}
+}
+@media(max-width:480px) {
+  .legacy-egg .egg-sign {padding:10px 28px 10px 10px}
+  .egg-controls button {font-size:13px;padding-inline:11px}
+  .egg-content .manga-box-lg {padding:13px;rotate:0deg}
+  .egg-content [data-stamped] {font-size:16px}
+}
+@keyframes eggChipSpin {
+  0% {transform:rotateY(0deg) translateY(0)}
+  50% {transform:rotateY(180deg) translateY(-20px)}
+  100% {transform:rotateY(360deg) translateY(0)}
+}
+@keyframes eggScroll {to {transform:translateX(calc(-100vw - 105%))}}
+@keyframes eggSign {from {opacity:0;translate:-10px 0}}
+@keyframes eggIn {from {opacity:0;scale:.78}}
+@keyframes eggStamp {from {opacity:.25;scale:.82} 70% {scale:1.04}}
+@keyframes eggFlip {from {opacity:0;transform:perspective(320px) rotateY(67deg)}}
+@media(prefers-reduced-motion:reduce) {
+  .legacy-egg *, .magnet-chaos .world-freezable .manga-btn,
+  .magnet-chaos .world-freezable .manga-box img,
+  .void-devouring .world-freezable, .void-restoring .world-freezable {
+    animation:none!important;
+    transition:none!important;
+  }
+  .legacy-egg .egg-danmaku {position:static;white-space:normal;margin:9px}
+  .legacy-egg[data-egg=speedwagon_commentary] .egg-content {overflow:auto;pointer-events:auto}
+  .legacy-egg[data-egg=speedwagon_commentary] .egg-controls button:first-child {display:none}
+}

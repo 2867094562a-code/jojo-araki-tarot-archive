@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import type { CharacterEntry } from '../data/characters';
-import { getSvgMarkup } from '../data/svgRegistry';
+import { getSvgUrl } from '../data/svgRegistry';
 import { jojoSound } from '../utils/jojoSoundEngine';
 
 interface TarotFlipOverlayProps {
@@ -14,6 +14,10 @@ export const TarotFlipOverlay: React.FC<TarotFlipOverlayProps> = ({
 }) => {
   useEffect(() => {
     if (!character) return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onSpinComplete(character)
+      return
+    }
     jojoSound.playTarotSpin();
     const t = window.setTimeout(() => {
       onSpinComplete(character);
@@ -22,7 +26,7 @@ export const TarotFlipOverlay: React.FC<TarotFlipOverlayProps> = ({
   }, [character, onSpinComplete]);
 
   if (!character) return null;
-  const svgMarkup = getSvgMarkup(character.svgId);
+  const imageUrl = getSvgUrl(character.svgId);
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-[2px]">
@@ -57,12 +61,8 @@ export const TarotFlipOverlay: React.FC<TarotFlipOverlayProps> = ({
                   background: `radial-gradient(circle at 50% 45%, #FFFFFF 0%, ${character.cardTint} 65%, ${character.accentColor}66 100%)`,
                 }}
               >
-                {svgMarkup && (
-                  <div
-                    className="jojo-svg-host h-72 w-56"
-                    style={{ filter: 'drop-shadow(5px 5px 0 rgba(0,0,0,0.75))' }}
-                    dangerouslySetInnerHTML={{ __html: svgMarkup }}
-                  />
+                {imageUrl && (
+                  <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-contain object-bottom"/>
                 )}
               </div>
 

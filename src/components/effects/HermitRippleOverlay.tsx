@@ -7,30 +7,26 @@ interface HermitRippleOverlayProps {
   onClose: () => void;
 }
 
-export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active, onClose }) => {
-  const [flash, setFlash] = useState(false);
+export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active, onClose }) =>
+  active ? <SpiritPhoto onClose={onClose} /> : null;
+
+function SpiritPhoto({ onClose }: Pick<HermitRippleOverlayProps, 'onClose'>) {
+  const [flash, setFlash] = useState(true);
   const [photoReady, setPhotoReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    if (!active) {
-      setFlash(false);
-      setPhotoReady(false);
-      return;
-    }
-    jojoSound.playCameraFlash();
-    setFlash(true);
-    setPhotoReady(false);
+    const sound = window.requestAnimationFrame(() => jojoSound.playCameraFlash());
     const t1 = window.setTimeout(() => setFlash(false), 260);
     const t2 = window.setTimeout(() => setPhotoReady(true), 360);
     return () => {
+      window.cancelAnimationFrame(sound);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [active]);
+  }, []);
 
   useEffect(() => {
-    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -46,7 +42,14 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
     const sparks: { x: number; y: number; vx: number; vy: number; life: number; r: number }[] = [];
     const trail: { x: number; y: number; life: number }[] = [];
 
-    const onMove = (e: MouseEvent) => {
+    let raf = 0;
+    let previous = 0;
+    const onMove = (e: PointerEvent) => {
+      if (!raf) {
+        previous = performance.now();
+        raf = window.requestAnimationFrame(loop);
+      }
+      if (sparks.length > 96) sparks.splice(0, 3);
       trail.push({ x: e.clientX, y: e.clientY, life: 1 });
       if (trail.length > 26) trail.shift();
       for (let i = 0; i < 3; i++) {
@@ -60,12 +63,11 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
         });
       }
     };
-    window.addEventListener('mousemove', onMove);
-
-    let raf = 0;
-    const loop = () => {
+    const loop = (now: number) => {
+      const step = Math.max(0, Math.min(3, (now - previous) * 0.06));
+      previous = now;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (trail.length > 1) {
+      if (trail.length) {
         ctx.save();
         ctx.strokeStyle = '#FFD23F';
         ctx.shadowColor = '#FFD23F';
@@ -78,7 +80,7 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
           const jy = pt.y + (Math.random() - 0.5) * 10;
           if (i === 0) ctx.moveTo(jx, jy);
           else ctx.lineTo(jx, jy);
-          pt.life -= 0.045;
+          pt.life -= 0.055 * step;
         }
         ctx.stroke();
         ctx.restore();
@@ -87,9 +89,9 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
 
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.life -= 0.05;
+        s.x += s.vx * step;
+        s.y += s.vy * step;
+        s.life -= 0.05 * step;
         if (s.life <= 0) {
           sparks.splice(i, 1);
           continue;
@@ -100,23 +102,23 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
         ctx.fill();
       }
 
-      raf = window.requestAnimationFrame(loop);
+      raf = trail.length || sparks.length ? window.requestAnimationFrame(loop) : 0;
     };
-    raf = window.requestAnimationFrame(loop);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onMove, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onMove);
     };
-  }, [active]);
-
-  if (!active) return null;
+  }, []);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[90] overflow-hidden">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      {flash && <div className="fixed inset-0 z-[98] bg-white opacity-95 transition-opacity duration-200" />}
+      {flash && <div className="fixed inset-0 z-[98] bg-white opacity-80 motion-reduce:hidden transition-opacity duration-200" />}
 
       {/* Thorny Violet Hermit Purple Vines along all 4 screen borders */}
       <svg viewBox="0 0 1440 900" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
@@ -146,10 +148,10 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
       {/* Developed Polaroid Spirit Photo featuring REAL HD Anime DIO Still! */}
       {photoReady && (
         <div
-          className="pointer-events-auto fixed bottom-6 left-6 z-[95] w-68 rotate-[-3deg] border-4 border-black bg-[#F7F3E8] p-3 pb-4 text-black shadow-[8px_8px_0_#000]"
+          className="pointer-events-auto fixed bottom-24 sm:bottom-6 left-4 z-[95] w-68 max-w-[80vw] border-4 border-black bg-[#F7F3E8] p-3 pb-4 text-black shadow-[8px_8px_0_#000]"
           style={{ animation: 'polaroidDevelop 0.65s ease-out forwards' }}
         >
-          <div className="relative h-44 w-full overflow-hidden border-[3px] border-black bg-[#0D051B]">
+          <div className="relative h-[min(22dvh,11rem)] w-full overflow-hidden border-[3px] border-black bg-[#0D051B]">
             <img
               src="./stills/dio_p3_1.webp"
               alt="DIO Spirit Photo"
@@ -165,12 +167,12 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
           <div className="mt-2.5 flex items-center justify-between">
             <div>
               <div className="text-base font-black tracking-tight text-black">OH MY GOD!!</div>
-              <div className="text-[11px] font-bold text-zinc-700">30,000日元拍立得念写 DIO 原影</div>
+              <div className="text-[11px] font-bold text-zinc-700">紫色隐者 · 念写 DIO</div>
             </div>
             <Camera className="h-5 w-5 text-[#9333EA]" />
           </div>
           <div className="mt-2 border-t border-black/20 pt-1.5 text-[10px] font-bold text-purple-900">
-            移动鼠标体验「黄金波纹电流」轨迹 ⚡
+            移动指尖或鼠标，唤出黄金波纹
           </div>
         </div>
       )}
@@ -181,7 +183,7 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
         className="pointer-events-auto manga-btn fixed right-6 bottom-6 z-[96] inline-flex items-center gap-1.5 bg-[#D678FF] px-4 py-2 text-sm font-black text-black"
       >
         <X className="h-4 w-4" />
-        收起紫色隐者＆波纹
+        收起紫色隐者
       </button>
 
       <style>{`
@@ -193,4 +195,4 @@ export const HermitRippleOverlay: React.FC<HermitRippleOverlayProps> = ({ active
       `}</style>
     </div>
   );
-};
+}

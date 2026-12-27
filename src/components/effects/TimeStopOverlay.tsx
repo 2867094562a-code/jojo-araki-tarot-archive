@@ -31,14 +31,11 @@ const JOTARO_5S_LINES = [
   { sec: 5, zh: '五秒过去了——白金之星极限！', jp: '五秒経過…スタープラチナ・ザ・ワールド！' },
 ];
 
-/**
- * Pure Original-Anime Time Stop Engine (0ms Cached Playback + Clock Ticks + DIO MUDA!)
- * - Entry (t=0): Plays razor-clean original shout + full thunderous anime Time Stop bass-drop SFX
- * - Frozen countdown (1..9s DIO / 1..5s Jotaro): Crisp mechanical second-hand TICK-TOCK + animated clock second hand
- * - DIO Resume: Plays pure DIO "無駄無駄無駄ァッ！" (Jotaro resume stays clean & silent)
- * - Ref-stabilized [mode]-only useEffect: guaranteed NEVER to infinite-loop!
- */
-export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
+// Remount only on a new time stop, keeping the clock independent of parent renders.
+export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = (props) =>
+  props.mode ? <ActiveTimeStop key={props.mode} {...props} /> : null;
+
+const ActiveTimeStop: React.FC<TimeStopOverlayProps> = ({
   mode,
   muted,
   onFinish,
@@ -76,14 +73,21 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
     if (!mode) return;
 
     let cancelled = false;
+    let clipId = 0;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onFinishRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
     const totalSecs = mode === 'dio' ? DIO_9S_LINES.length : JOTARO_5S_LINES.length;
-    setPhase('shockwave');
-    setSecIdx(0);
 
     const playCachedClip = (src: string, volume = 0.96) => {
       if (cancelled || mutedRef.current) return;
+      const id = ++clipId;
       const fire = (url: string) => {
-        if (cancelled || mutedRef.current) return;
+        if (cancelled || id !== clipId || mutedRef.current) return;
         try {
           stopActiveAudio();
           const a = new Audio(url);
@@ -157,6 +161,7 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
     );
 
     return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
       cancelled = true;
       timers.forEach((id) => window.clearTimeout(id));
       stopActiveAudio();
@@ -201,12 +206,12 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
       {/* Frozen Countdown Phase (9s for DIO / 5s for Jotaro) */}
       {phase === 'frozen' && (
         <>
-          <div className="pointer-events-none absolute inset-0 bg-black/42 backdrop-blur-[1px]" />
+          <div className="pointer-events-none absolute inset-0 bg-black/60" />
 
           {/* Giant Roman Numeral Clockface with Live-Ticking Mechanical Second Hand */}
           <svg
             viewBox="0 0 420 420"
-            className="pointer-events-none absolute h-[74vh] w-[74vh] max-h-[600px] max-w-[600px] opacity-45"
+            className="pointer-events-none absolute h-[min(96vw,74dvh)] w-[min(96vw,74dvh)] max-h-[600px] max-w-[600px] opacity-45"
           >
             <circle cx="210" cy="210" r="192" fill="none" stroke={accent} strokeWidth="6" />
             <circle cx="210" cy="210" r="168" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="8 6" />
@@ -263,7 +268,7 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
             <circle cx="210" cy="210" r="10" fill={accent} stroke="#000" strokeWidth="3" />
           </svg>
 
-          <div className="relative z-10 flex max-w-3xl flex-col items-center px-4 sm:px-6 text-center">
+          <div className="relative z-10 flex max-w-3xl pb-12 flex-col items-center px-4 sm:px-6 text-center">
             <div
               className="mb-3 border-[3px] border-black px-4 py-1 text-xs sm:text-sm font-black tracking-[0.18em] text-black shadow-[5px_5px_0_#000]"
               style={{ backgroundColor: accent }}
@@ -273,11 +278,11 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
                 : 'JOTARO · STAR PLATINUM: THE WORLD · 5 秒时停'}
             </div>
 
-            <div className="araki-title text-3xl sm:text-6xl italic text-white">
+            <div className="araki-title text-[clamp(1.35rem,min(6.3vw,9dvh),3.75rem)] italic text-white">
               {currentLine.zh}
             </div>
             <div
-              className="mt-2 text-lg sm:text-2xl font-black tracking-widest drop-shadow-[3px_3px_0_#000]"
+              className="mt-2 text-[clamp(0.85rem,4vw,1.5rem)] font-black tracking-widest drop-shadow-[3px_3px_0_#000]"
               style={{ color: accent }}
             >
               {currentLine.jp}
@@ -285,7 +290,7 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
 
             {/* DIO 7th-Second ROAD ROLLER DA Visual Impact (Silent!) */}
             {isDio && secIdx >= 6 && (
-              <div className="mt-4 w-72 sm:w-96 overflow-hidden border-4 border-black bg-[#FFD23F] p-1.5 shadow-[8px_8px_0_#000]">
+              <div className="mt-4 w-72 max-w-full sm:w-96 [@media(max-height:560px)]:hidden overflow-hidden border-4 border-black bg-[#FFD23F] p-1.5 shadow-[8px_8px_0_#000]">
                 <img
                   src="./stills/dio_p3_2.webp"
                   alt="ROAD ROLLER DA"
@@ -302,11 +307,11 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
             )}
 
             {/* Progress Blocks (9 for DIO, 5 for Jotaro) */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
               {lines.map((l, i) => (
                 <span
                   key={l.sec}
-                  className={`flex h-7 w-7 items-center justify-center border-2 border-black text-xs font-black transition-all ${
+                  className={`flex size-6 sm:size-7 items-center justify-center border-2 border-black text-xs font-black transition-all ${
                     i <= secIdx ? 'text-black shadow-[2px_2px_0_#000]' : 'bg-zinc-900 text-zinc-500'
                   }`}
                   style={i <= secIdx ? { backgroundColor: accent } : undefined}
@@ -315,8 +320,8 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
                 </span>
               ))}
             </div>
-            <div className="mt-3 text-xs font-bold tracking-wider text-zinc-200">
-              网页所有动画、悬停与计时器已彻底静止（{currentLine.sec} / {totalSecs} 秒）
+            <div className="mt-3 text-xs font-bold tracking-wider text-zinc-200 [@media(max-height:460px)]:hidden">
+              时间静止（{currentLine.sec} / {totalSecs} 秒）
             </div>
           </div>
         </>
@@ -353,10 +358,10 @@ export const TimeStopOverlay: React.FC<TimeStopOverlayProps> = ({
           document.documentElement.classList.remove('time-stopped-dio', 'time-stopped-jotaro');
           onFinishRef.current();
         }}
-        className="manga-btn fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[110] inline-flex items-center gap-2 bg-[#FFD23F] px-4 py-2 text-xs sm:text-sm font-black text-black"
+        className="manga-btn fixed right-4 min-h-11 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[110] inline-flex items-center gap-2 bg-[#FFD23F] px-4 py-2 text-xs sm:text-sm font-black text-black"
       >
         <RotateCcw className="h-4 w-4" />
-        解除时停 / 恢复流动
+        解除时停
       </button>
     </div>
   );

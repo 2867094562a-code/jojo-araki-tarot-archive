@@ -19,7 +19,9 @@ import {
   Zap,
 } from 'lucide-react';
 import type { AnimeStill, CharacterEntry, EasterEggType } from '../data/characters';
-import { getSvgMarkup } from '../data/svgRegistry';
+import { playSignature } from '../utils/signature';
+import { AbilityStage, type Cue } from './AbilityStage';
+import { getSvgUrl } from '../data/svgRegistry';
 import { StandRadarChart } from './StandRadarChart';
 import { HamonSkillPanel } from './HamonSkillPanel';
 import { ToBeContinuedArrow } from './ToBeContinuedArrow';
@@ -90,7 +92,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   onToggleExpandedEgg,
   onResetAllEffects,
 }) => {
-  const [stageMode, setStageMode] = useState<StageMode>('user');
+  const [stageMode, setStageMode] = useState<StageMode>(getSvgUrl(character.stand?.standSvgId ?? character.altSvgId) ? 'duo':'user');
   const [localShift, setLocalShift] = useState(false);
   const [sandActive, setSandActive] = useState(false);
   const [reroCount, setReroCount] = useState(0);
@@ -98,47 +100,50 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   const [lightboxStill, setLightboxStill] = useState<AnimeStill | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const holdTimerRef = useRef<number | null>(null);
-  const prevCharIdRef = useRef<string>(character.id);
 
-  const userSvg = getSvgMarkup(character.svgId);
+  const [cue, setCue] = useState<Cue>({ count: 0, start: 0, quick: false });
+  const swipe = useRef(0);
+  const stage = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
+  const userSvg = getSvgUrl(character.id === 'koichi' && cue.count % 2 ? 'koichi_awake' : character.svgId);
   const secondarySvgId = character.stand?.standSvgId ?? character.altSvgId;
-  const secondarySvg = getSvgMarkup(secondarySvgId);
+  const secondarySvg = getSvgUrl(secondarySvgId);
   const secondaryLabel = character.stand?.standSvgId
     ? `替身 · ${character.stand.name}`
     : character.altFormLabel ?? '第二形态';
 
+  const moveStill = useCallback((delta: number) => {
+    const list = character.animeStills;
+    if (list.length) setLightboxStill(current => current ? list[(list.indexOf(current)+delta+list.length)%list.length] : null);
+  }, [character]);
+
   useEffect(() => {
-    setStageMode(secondarySvg ? 'duo' : 'user');
-    setLocalShift(false);
-    setSandActive(false);
-    setReroCount(0);
-    setQuoteIdx(0);
-    setLightboxStill(null);
-    if (prevCharIdRef.current !== character.id) {
-      prevCharIdRef.current = character.id;
-      onStopVoice();
-      onResetAllEffects();
-    }
-  }, [character.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    const prior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prior; };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
-        if (lightboxStill) {
-          setLightboxStill(null);
+        if (lightboxStill) setLightboxStill(null);
+        else if (expandedEgg || sandActive || hermitActive || emeraldActive || chariotActive || crossfireActive || bubblesActive) {
+          setSandActive(false);
+          onResetAllEffects();
         } else {
           onResetAllEffects();
           onClose();
         }
-      } else if (e.key === 'ArrowLeft' && !lightboxStill) {
-        onPrev();
-      } else if (e.key === 'ArrowRight' && !lightboxStill) {
-        onNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const left = e.key === 'ArrowLeft';
+        if (lightboxStill) moveStill(left ? -1 : 1);
+        else if (!expandedEgg) (left ? onPrev : onNext)();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onPrev, onNext, onResetAllEffects, lightboxStill]);
+  }, [onClose, onPrev, onNext, onResetAllEffects, lightboxStill, moveStill, expandedEgg, sandActive, hermitActive, emeraldActive, chariotActive, crossfireActive, bubblesActive]);
 
   const fireOraAt = useCallback(
     (clientX?: number, clientY?: number) => {
@@ -164,8 +169,21 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     [oraCombo, onOraHit, onPlayVoice]
   );
 
-  const runEgg = (egg?: EasterEggType, voiceSrc?: string) => {
+  const runEgg = (egg?: EasterEggType, voiceSrc?: string, x?: number, y?: number) => {
     if (!egg) return;
+    const rect = stage.current?.getBoundingClientRect();
+    const px = x ?? (rect ? rect.left + rect.width/2 : window.innerWidth/2);
+    const py = y ?? (rect ? rect.top + rect.height/2 : window.innerHeight/2);
+    if (egg === 'signature' || egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
+      const now = performance.now();
+      const quick = character.id === 'kira_p4' && cue.count > 0 && !cue.quick && now - cue.start < 1650;
+      setCue({ count: cue.count + 1, start: now, quick });
+      if (egg === 'signature') {
+        if (character.id === 'koichi') setStageMode('user');
+        playSignature(character.id, quick);
+        return;
+      }
+    }
     if (egg === 'dio_timestop') {
       onStopVoice();
       onTriggerTimeStop('dio');
@@ -178,7 +196,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     }
     if (voiceSrc) onPlayVoice(voiceSrc);
     if (egg === 'jotaro_ora') {
-      fireOraAt();
+      fireOraAt(x, y);
     } else if (egg === 'old_joseph_hermit') {
       onToggleHermit();
     } else if (egg === 'kakyoin_emerald') {
@@ -193,10 +211,10 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     } else if (egg === 'caesar_bubbles') {
       jojoSound.playHamonCrackle();
       onToggleBubbles();
-      onSpawnHamonWave({ id: Date.now(), x: window.innerWidth * 0.34, y: window.innerHeight * 0.48 });
+      onSpawnHamonWave({ id: Date.now(), x: px, y: py });
     } else if (egg === 'hamon_ripple') {
       jojoSound.playHamonCrackle();
-      onSpawnHamonWave({ id: Date.now(), x: window.innerWidth * 0.34, y: window.innerHeight * 0.48 });
+      onSpawnHamonWave({ id: Date.now(), x: px, y: py });
     } else {
       if (egg === 'kars_ultimate' && secondarySvg) {
         setStageMode('stand');
@@ -206,47 +224,19 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   };
 
   const handlePortraitClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const egg = character.easterEgg?.type;
-    if (egg === 'jotaro_ora') {
-      fireOraAt(e.clientX, e.clientY);
-    } else if (egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
-      onSpawnHamonWave({ id: Date.now() + Math.random(), x: e.clientX, y: e.clientY });
-    }
+    const egg = character.easterEgg;
+    runEgg(egg?.type, egg?.voiceSrc, e.clientX, e.clientY);
   };
 
-  const handlePortraitMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  const startHold = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
     const egg = character.easterEgg?.type;
-    if (egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
-      const cx = e.clientX;
-      const cy = e.clientY;
-      holdTimerRef.current = window.setInterval(() => {
-        onSpawnHamonWave({
-          id: Date.now() + Math.random(),
-          x: cx + (Math.random() - 0.5) * 40,
-          y: cy + (Math.random() - 0.5) * 40,
-        });
-      }, 280);
-    }
-  };
-
-  const handlePortraitTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-    const egg = character.easterEgg?.type;
-    if (egg === 'jotaro_ora') {
-      fireOraAt(touch.clientX, touch.clientY);
-    } else if (egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
-      const cx = touch.clientX;
-      const cy = touch.clientY;
-      onSpawnHamonWave({ id: Date.now() + Math.random(), x: cx, y: cy });
-      holdTimerRef.current = window.setInterval(() => {
-        onSpawnHamonWave({
-          id: Date.now() + Math.random(),
-          x: cx + (Math.random() - 0.5) * 40,
-          y: cy + (Math.random() - 0.5) * 40,
-        });
-      }, 280);
-    }
+    if (egg !== 'hamon_ripple' && egg !== 'caesar_bubbles') return;
+    clearHold();
+    const {clientX: x, clientY: y} = e;
+    holdTimerRef.current = window.setInterval(() => {
+      onSpawnHamonWave({ id: Date.now() + Math.random(), x, y });
+    }, 265);
   };
 
   const clearHold = () => {
@@ -255,6 +245,11 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
       holdTimerRef.current = null;
     }
   };
+
+  useEffect(() => () => {
+    clearHold();
+    window.clearTimeout(copyTimer.current);
+  }, [character.id]);
 
   const activeQuote = character.quotes[quoteIdx] ?? { zh: character.quote, jp: character.quoteJp };
   const isPrimaryActive =
@@ -268,6 +263,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
 
   return (
     <div
+      role="dialog" aria-modal="true" aria-label={character.name} data-cast={character.id}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-1.5 sm:p-5 backdrop-blur-[3px]"
       onClick={() => {
         onResetAllEffects();
@@ -285,14 +281,14 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
         }`}
       >
         {/* Top Sunlit Exhibition Spread Header (Pinned on Desktop & Mobile) */}
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-4 border-black bg-[#160B2A] px-3 py-2 text-white sm:px-6 sm:py-2.5">
+        <div className="detail-nav shrink-0 flex flex-wrap items-center justify-between gap-2 border-b-4 border-black bg-[#160B2A] px-3 py-2 text-white sm:px-6 sm:py-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="border-2 border-black bg-[#FFD23F] px-2.5 py-0.5 font-serif text-xs font-black tracking-widest text-black shadow-[2px_2px_0_#000]">
+            <span className="detail-id border-2 border-black bg-[#FFD23F] px-2.5 py-0.5 font-serif text-xs font-black tracking-widest text-black shadow-[2px_2px_0_#000]">
               {character.tarotNumeral} · {character.tarotName}
             </span>
             <span
-              className="border-2 border-black px-2.5 py-0.5 text-xs font-black text-white shadow-[2px_2px_0_#000]"
-              style={{ backgroundColor: character.accentColor }}
+              className="detail-part border-2 border-black px-2.5 py-0.5 text-xs font-black text-white shadow-[2px_2px_0_#000]"
+              style={{ backgroundColor: `color-mix(in srgb, ${character.accentColor} 66%, #160b2a)` }}
             >
               PART {character.part} · {character.partTitle}
             </span>
@@ -310,7 +306,8 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                   void navigator.clipboard.writeText(url).catch(() => {});
                 }
                 setCopiedLink(true);
-                window.setTimeout(() => setCopiedLink(false), 1800);
+                window.clearTimeout(copyTimer.current);
+                copyTimer.current = window.setTimeout(() => setCopiedLink(false), 1800);
               }}
               title="复制此角色直达链接"
               className={`manga-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-black ${
@@ -361,7 +358,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
         </div>
 
         {/* Main Bright Double-Page Manga Spread */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[0.88fr_1.22fr] lg:overflow-hidden">
+        <div key={character.id} className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[0.88fr_1.22fr] lg:overflow-hidden">
           {/* LEFT PAGE: Bright Sunlit Tarot Vector Portrait Stage + Easter Egg Controls */}
           <div
             className="relative flex flex-col justify-between border-b-4 border-black p-4 sm:p-5 lg:overflow-y-auto lg:border-r-4 lg:border-b-0 halftone-card"
@@ -392,7 +389,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                         : 'bg-white text-black hover:bg-[#EDE4FF]'
                     }`}
                   >
-                    {m === 'duo' ? '本体＋替身' : m === 'user' ? '仅本体' : secondaryLabel}
+                    {m === 'duo' ? (character.altSvgId ? '两种形态' : '本体＋替身') : m === 'user' ? '仅本体' : secondaryLabel}
                   </button>
                 ))}
               </div>
@@ -401,19 +398,13 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
             {/* Central Portrait SVG Container (Desktop Click + Mobile Touch Ready!) */}
             <div
               onClick={handlePortraitClick}
-              onMouseDown={handlePortraitMouseDown}
-              onMouseUp={clearHold}
-              onMouseLeave={clearHold}
-              onTouchStart={handlePortraitTouchStart}
-              onTouchEnd={clearHold}
-              onTouchCancel={clearHold}
-              className={`relative z-10 flex min-h-[260px] flex-1 items-center justify-center sm:min-h-[380px] ${
-                character.easterEgg?.type === 'jotaro_ora' ||
-                character.easterEgg?.type === 'hamon_ripple' ||
-                character.easterEgg?.type === 'caesar_bubbles'
-                  ? 'cursor-pointer'
-                  : ''
-              }`}
+              ref={stage}
+              data-stage={stageMode}
+              onPointerDown={startHold}
+              onPointerUp={clearHold}
+              onPointerLeave={clearHold}
+              onPointerCancel={clearHold}
+              className="archive-stage relative z-10 min-h-[266px] flex-1 cursor-pointer sm:min-h-[330px] sm:max-lg:max-h-[520px]"
             >
               {character.id === 'iggy' && (
                 <SandFoolOverlay
@@ -425,58 +416,10 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                 />
               )}
 
-              {/* Polnareff 3x Armor-Off High-Speed Translucent Afterimages */}
-              {chariotActive && userSvg && (
-                <>
-                  {[-64, -32, 42].map((offset, idx) => (
-                    <div
-                      key={idx}
-                      className="jojo-svg-host pointer-events-none absolute h-[320px] w-[240px] sm:h-[370px] sm:w-[270px]"
-                      style={{
-                        transform: `translateX(${offset}px)`,
-                        opacity: 0.44 - idx * 0.08,
-                        filter: 'hue-rotate(150deg) brightness(1.4) drop-shadow(0 0 10px #0284C7)',
-                        animation: `afterimageJitter ${0.14 + idx * 0.04}s linear infinite`,
-                      }}
-                      dangerouslySetInnerHTML={{ __html: userSvg }}
-                    />
-                  ))}
-                  <style>{`@keyframes afterimageJitter { 0%,100%{margin-left:-8px} 50%{margin-left:10px} }`}</style>
-                </>
-              )}
-
-              {secondarySvg && (stageMode === 'stand' || stageMode === 'duo') && (
-                <div
-                  className={`jojo-svg-host animate-hero-breath transition-all duration-300 ${
-                    stageMode === 'duo'
-                      ? 'absolute right-2 bottom-2 h-[285px] w-[225px] sm:h-[340px] sm:w-[265px] opacity-90'
-                      : 'relative h-[325px] w-[275px] sm:h-[385px] sm:w-[320px]'
-                  }`}
-                  style={{
-                    filter: `drop-shadow(0 0 14px ${character.accentColor}) drop-shadow(5px 5px 0 rgba(0,0,0,0.75))`,
-                    opacity: sandActive ? 0.14 : undefined,
-                    animationDelay: '0.45s',
-                  }}
-                  dangerouslySetInnerHTML={{ __html: secondarySvg }}
-                />
-              )}
-
-              {userSvg && (stageMode === 'user' || stageMode === 'duo') && (
-                <div
-                  className={`jojo-svg-host animate-hero-breath relative z-10 transition-all duration-300 ${
-                    stageMode === 'duo'
-                      ? '-translate-x-10 h-[310px] w-[235px] sm:h-[370px] sm:w-[270px]'
-                      : 'h-[325px] w-[265px] sm:h-[385px] sm:w-[310px]'
-                  }`}
-                  style={{
-                    filter: sandActive
-                      ? 'blur(5px) sepia(0.9)'
-                      : 'drop-shadow(6px 6px 0 rgba(0,0,0,0.78))',
-                    opacity: sandActive ? 0.12 : 1,
-                  }}
-                  dangerouslySetInnerHTML={{ __html: userSvg }}
-                />
-              )}
+              <AbilityStage
+                character={character} mode={stageMode} portrait={userSvg} support={secondarySvg}
+                cue={cue} sand={sandActive} chariot={chariotActive}
+              />
 
               {/* Kakyoin Secret Cherry Button (Plays REAL Original Anime Rero-Rero MP3!) */}
               {character.id === 'kakyoin' && (
@@ -521,10 +464,11 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                   {character.easterEgg && (
                     <button
                       type="button"
+                      data-trigger={character.easterEgg.type}
                       onClick={() => runEgg(character.easterEgg?.type, character.easterEgg?.voiceSrc)}
                       className="manga-btn inline-flex flex-1 items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-black text-white"
                       style={{
-                        backgroundColor: isPrimaryActive ? '#00B876' : character.accentColor,
+                        backgroundColor: isPrimaryActive ? '#006446' : `color-mix(in srgb, ${character.accentColor} 66%, #160b2a)`,
                       }}
                     >
                       {character.easterEgg.type === 'polnareff_chariot' ? (
@@ -770,7 +714,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
             {/* Bottom To Be Continued Return Bar */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-black pt-4">
               <span className="text-xs font-bold text-[#523F6B]">
-                快捷键：← / → 切换塔罗牌 · ESC 返回图鉴
+                ← → 切换人物 · ESC 返回图鉴
               </span>
               <ToBeContinuedArrow
                 label="返回图鉴 · Back"
@@ -794,13 +738,19 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
           }}
         >
           <div
-            className="manga-box-lg max-w-4xl overflow-hidden bg-[#FFF9E8] p-3 text-black"
+            onTouchStart={e => { swipe.current = e.touches[0].clientX; }}
+            onTouchEnd={e => {
+              const drag = swipe.current - e.changedTouches[0].clientX;
+              if (Math.abs(drag) > 44) moveStill(Math.sign(drag));
+            }}
+            data-gallery
+            className="manga-box-lg w-full max-w-4xl overflow-hidden bg-[#FFF9E8] p-3 text-black"
             onClick={(e) => e.stopPropagation()}
           >
             <img
               src={lightboxStill.src}
               alt={lightboxStill.caption}
-              className="max-h-[74vh] w-full border-[3px] border-black object-contain bg-black"
+              className="max-h-[68dvh] w-full border-[3px] border-black object-contain bg-black"
             />
             <div className="mt-3 flex items-center justify-between gap-3">
               <div>
@@ -809,13 +759,18 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                 </span>
                 <span className="ml-2 text-sm font-black">{lightboxStill.caption}</span>
               </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {character.animeStills.length > 1 && <>
+                  <button type="button" className="manga-btn bg-white p-1" aria-label="上一张" onClick={()=>moveStill(-1)}><ChevronLeft size={18}/></button>
+                  <button type="button" className="manga-btn bg-white p-1" aria-label="下一张" onClick={()=>moveStill(1)}><ChevronRight size={18}/></button>
+                </>}
               <button
                 type="button"
                 onClick={() => setLightboxStill(null)}
                 className="manga-btn bg-[#FF1F7A] px-3 py-1 text-xs font-black text-white"
               >
-                关闭剧照
-              </button>
+                关闭
+              </button></div>
             </div>
           </div>
         </div>

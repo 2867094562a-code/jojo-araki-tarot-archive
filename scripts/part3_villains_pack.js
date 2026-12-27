@@ -1168,7 +1168,7 @@
     const hairSpec = "#5ee0aa", hairHi = "#2a7558", hairMid = "#164736", hairDark = "#0b261d";
     const coatSpec = "#7a4a94", coatHi = "#58306e", coatMid = "#371b4a", coatDark = "#1d0c29";
     const emHi = "#32ba84", emMid = "#1d855c", emDark = "#0f4d34";
-    const goldSpec = "#fff6b0", gold = "#f2c646", mint = "#6effc8";
+    const gold = "#f2c646";
 
     // Back Tailcoat Split Coattails with Gold Lining
     ctx.fillStyle = coatDark;
