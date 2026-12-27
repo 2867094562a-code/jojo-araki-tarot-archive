@@ -24,4 +24,10 @@ for(let [id,x,y,z,r,flip] of [
  ['yukako',293,295,1.47,.08,true],['shigechi',284,329,1.48,-.076,false],['jotaro_p4',255,308,1.36,-.047,false]
 ])plate(id,x,y,z,r,c=>more(c,id),flip)
 const guardian=require('./morioh/guardians.cjs')
-;['star_platinum','the_world','silver_chariot','hierophant_green','magicians_red','the_fool','killer_queen','harvest','heavens_door','bad_company'].forEach((id,i)=>plate(id,0,0,1,0,c=>guardian(c,i)))
+const star=require('./morioh/star-platinum.cjs')
+plate('star_platinum',0,0,1,0,c=>star(c,3))
+plate('star_platinum_p4',0,0,1,0,c=>star(c,4))
+plate('heavens_door',0,0,1,0,require('./morioh/heavens-door.cjs'))
+for (const id of ['the_world','silver_chariot','hierophant_green','magicians_red','the_fool','killer_queen','harvest','bad_company']) {
+ plate(id,0,0,1,0,c=>guardian(c,id))
+}

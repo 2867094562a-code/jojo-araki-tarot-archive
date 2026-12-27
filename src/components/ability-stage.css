@@ -14,6 +14,9 @@
 @container (aspect-ratio < 1/1) {
   [data-stage=duo] .pose-user{width:78%;left:-12%;height:90%;top:10%}
   [data-stage=duo] .pose-support{width:101%;left:22%}
+  /* Keep Jotaro's visor below the eyes of his left-facing Stand. */
+  [data-cast=jotaro] [data-stage=duo] .pose-user{width:71%;left:-14%}
+  [data-cast=jotaro] [data-stage=duo] .pose-support{left:28%}
 }
 @media(max-width:640px){
   .detail-nav .detail-part{display:none}

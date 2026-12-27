@@ -33,6 +33,13 @@ with sync_playwright() as driver:
     for i,hero in enumerate(ids):
         open_card(hero)
         assert page.locator('.archive-stage').bounding_box()['width']>230
+        stand = {'jotaro':'star_platinum','jotaro_p4':'star_platinum_p4','rohan':'heavens_door'}.get(hero)
+        if stand:
+            panel = page.locator('[data-stage] .pose-support')
+            panel.evaluate('img=>img.decode()')
+            src = panel.get_attribute('src')
+            assert src == page.locator(f'[data-hero="{hero}"] .folio-support').get_attribute('src')
+            assert src.split('/')[-1].split('-')[0].split('.')[0] == stand, (hero,src)
         trigger=page.locator('[data-trigger]')
         key=trigger.get_attribute('data-trigger')
         trigger.evaluate("b=>b.click()")

@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SRC, PUBLIC = ROOT / "src", ROOT / "public"
 PLATES = SRC / "assets" / "svg"
-EXPECTED = {"SVG": 64, "STILLS34": 62, "P4 MP3": 10}
+EXPECTED = {"SVG": 65, "STILLS34": 62, "P4 MP3": 10}
 ISSUES, WARNINGS = [], []
 URL = re.compile(r"""url\(\s*['"]?([^)'"]+)['"]?\s*\)""", re.I)
 ASSET = re.compile(r"""['"](\./(?:stills|voices)/[^'"\r\n]*?\.(?:mp3|webp))['"]""")

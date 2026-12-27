@@ -7,12 +7,16 @@ module.exports=function guard(c,id){
  const metal=(x,y,w,...v)=>G(x,y,x+w,y+w*.12,...v)
  const silver=(x,w)=>metal(x,0,w,'#354066','#b1cfee','#ffffff','#70819e','#303852','#daeffa')
  const gold=(x,w)=>metal(x,0,w,'#7f432a','#ffca51','#fff3b8','#e9961d','#744130','#ffdd6c')
- const [sp,tw,sc,hg,mr,fo,kq,hv,hd,bad]=Array.from({length:10},(_,i)=>id===i)
- const tones=[
-  ['#381657','#955acc','#decaff','#483592'],['#b06d12','#ffe266','#fff9aa','#764221'],['#526797','#dceeff','#ffffff','#313e62'],
-  ['#005041','#2bac81','#b4ffd2','#00605f'],['#81152b','#ec3833','#ff9a3f','#b1192f'],['#8e412b','#e6b350','#ffe9a6','#78332b'],
-  ['#884766','#f2b2cc','#fff0e8','#894b81'],['#a46422','#fbd848','#fff9aa','#a6672a'],['#8486a9','#f6f0d9','#ffffff','#718790'],['#254432','#729655','#c8d882','#213d2f']
- ][id]
+ const tones={
+  the_world:['#b06d12','#ffe266','#fff9aa','#764221'],
+  silver_chariot:['#526797','#dceeff','#ffffff','#313e62'],
+  hierophant_green:['#005041','#2bac81','#b4ffd2','#00605f'],
+  magicians_red:['#81152b','#ec3833','#ff9a3f','#b1192f'],
+  the_fool:['#8e412b','#e6b350','#ffe9a6','#78332b'],
+  killer_queen:['#884766','#f2b2cc','#fff0e8','#894b81'],
+  harvest:['#a46422','#fbd848','#fff9aa','#a6672a'],
+  bad_company:['#254432','#729655','#c8d882','#213d2f'],
+ }[id]
  const [shade,base,hi,lo]=tones
  const plate=(x,w)=>metal(x,0,w,shade,base,hi,base,lo)
  const armor=plate(38,494),face=plate(135,359)
@@ -27,12 +31,8 @@ module.exports=function guard(c,id){
     l('M-46 -9L-31 20L2 24',hi,3)
   },s,ang,Math.abs(s))
  }
- function crown(){
-  p('M117 225L96 151L174 191L242 151L393 130L510 237L455 271L360 243L200 249Z',gold(96,394))
-  l('M173 210L321 190L429 212',white,6)
- }
  // Armoured bust, neck joints and shoulder hinges.
- if(sp||tw||hg||sc||fo||hv||kq||hd||bad){
+ if(id!=='magicians_red'){
    p('M-39 757L-5 568L104 464L200 414L406 400L537 472L658 563V760Z',armor,9)
    p('M181 335L400 313L406 454L325 544L182 450Z',plate(149,311))
    for(let j=0;j<4;j++)l('M207 '+(367+25*j)+'l127 41l55 -45',lo,9)
@@ -45,26 +45,15 @@ module.exports=function guard(c,id){
     rivet(19,-30,31)
    },s,.19*s,1)
  }
- if(sp||tw){
-  if(sp){
-   p('M220 415L103 476L143 385L6 432L71 361L-51 343L113 274L-12 208L59 201L-20 55L158 113L112 0L282 99L338 4L400 126L517 35L474 236L320 346Z',metal(35,8,436,'#261930','#41246e','#100f26','#4b2b80','#181330'),8)
-   for(let i=0;i<6;i++)char(216,277,()=>p('M0 0L-162 -65L-117 -48L-211 -176L-87 -68Z','#956ace79',0),1,i*.31-.53)
-   p('M148 422Q256 524 410 437L492 482L386 553L142 512L57 458Z',G(300,425,300,543,'#9d183a','#fa4872','#5b1737'),6)
-   l('M108 461L302 498L441 469M176 492L324 526','#ff98a2',6)
-  }
+ if(id==='the_world'){
   p('M152 190L232 91L411 125L440 252L426 311L469 357L432 373L426 417L389 469L318 458L213 381L131 315Z',face,8)
   p('M161 244L215 269L258 321L331 345L268 372L333 431L408 439L386 466L300 451L202 374Z',lo,0)
   p('M350 259L388 301L401 343L376 364L362 359L355 381L340 353Z',shade,0)
   p('M399 309L458 355L405 364L384 352L404 346Z',hi,3)
-  eye(318,293,-.08,1.03,sp?teal:pink);eye(420,287,.22,-.39,pink)
+  eye(318,293,-.08,1.03,pink);eye(420,287,.22,-.39,pink)
   p('M268 259L251 226L354 256L368 279L318 255Z',ink)
-  p('M307 398L351 379L391 387L420 381L411 409L380 421L336 409Z',sp?'#145376':'#81492c',4)
+  p('M307 398L351 379L391 387L420 381L411 409L380 421L336 409Z','#81492c',4)
   l('M314 397L397 396L416 388M350 425L389 429',ink,4);l('M363 405L386 405',white,4)
-  if(sp){
-   crown();gem(356,199,1.13);rivet(159,297,36)
-   for(let j=0;j<6;j++)L(175+j*13,269+j*12,205+j*13,288+j*12,3,ink)
-   char(46,553,()=>{E(0,0,103,104,gold(-102,204),6);l('M-25 2C-31 -59 84 -39 56 17S-72 78 -73 -8Q-74 -94 31 -97',ink,9)})
-  }else{
    p('M172 399L92 336L61 143L208 19L424 34L480 179L421 255L367 226L258 252L217 313L199 394Z',gold(75,447),9)
    p('M204 44L231 160L266 229L210 277L185 363L145 301L108 151Z',shade,4)
    p('M163 168L84 151L200 33L223 150Z',hi,0)
@@ -72,8 +61,7 @@ module.exports=function guard(c,id){
    p('M319 180C276 104 384 103 384 138C420 77 490 156 380 219Z','#1cab79',6)
    rivet(178,240,31);gem(307,527,1.28)
    for(let k=0;k<4;k++)L(222+13*k,318+5*k,226+12*k,345+5*k,3,shade)
-  }
- }else if(sc){
+ }else if(id==='silver_chariot'){
   p('M181 392L120 132L211 163L163 21L320 114L397 15L488 183L485 342L408 447H309Z',silver(99,422),8)
   p('M152 151L205 211L369 143L401 172L296 233L301 421L197 370Z','#344060',5)
   p('M136 252L386 236L480 207L487 286L423 301L363 280L160 327Z',ink)
@@ -82,7 +70,7 @@ module.exports=function guard(c,id){
   for(let i=0;i<5;i++)L(302+i*22,347+i*3,311+i*22,400,8,ink)
   rivet(168,289,39);p('M502 12L555 471L602 635L557 663L517 484Z',silver(480,74),4)
   l('M507 62L555 596',white,6);p('M438 586L598 543L655 587L459 634Z',gold(435,220))
- }else if(hg){
+ }else if(id==='hierophant_green'){
   const helm='M169 380C58 100 169 27 323 33C491 35 533 156 479 327L390 448L283 431Z'
   p(helm,face,8)
   mask(helm,()=>{
@@ -96,7 +84,7 @@ module.exports=function guard(c,id){
   })
   rivet(136,249,47);gem(319,590,1.67)
   for(let j=0;j<4;j++)l('M-11 '+(180+j*30)+'C174 337 -41 618 278 676',j%2?teal:lo,14)
- }else if(mr){
+ }else if(id==='magicians_red'){
   p('M16 697L160 433L120 365L-51 397L104 257L-40 162L137 191L36 47L198 89L303 11L435 176L457 302L339 386L455 528L608 705L413 656L434 753L277 685L129 765L144 649Z',plate(52,465),9)
   for(let j=0;j<7;j++)char(211,279,()=>p('M-18 2L-178 -85L-61 -107L22 -97L54 40Z',plate(-140,201),3),1,j*.27-1.24)
   p('M169 369C113 168 211 62 351 94Q466 112 456 242L309 308L253 414Z',face)
@@ -105,7 +93,7 @@ module.exports=function guard(c,id){
   eye(333,213,-.22,1.04,'#ffba06')
   for(let i=0;i<5;i++)char(141+i*65,470+36*Math.sin(i),()=>p('M-66 206L-4 -68L-1 59L48 -16L39 88L86 7L41 235L-16 280Z',colorFlame(),3),1,.086*i)
   function colorFlame(){return G(0,-55,0,262,'#99253c','#fe5225','#ffb31b','#ffffb9')}
- }else if(fo){
+ }else if(id==='the_fool'){
   p('M70 142L155 190L121 19L238 156L315 4L373 177L428 75L424 213Z','#62b7b5')
   p('M133 303L111 153L254 175L367 148L428 203L564 278L505 387L322 358L236 433Z',gold(82,447),9)
   p('M99 190L309 164L390 239L266 294L228 393L154 327Z',silver(104,254),6)
@@ -114,7 +102,7 @@ module.exports=function guard(c,id){
   p('M495 241L564 279L537 318L484 285Z',ink)
   for(let j=0;j<6;j++)L(102,223+16*j,16,212+28*j,8,j%2?pink:gold(10,163))
   rivet(185,307,42);E(197,623,142,149,ink,7);E(197,623,104,108,silver(86,230));rivet(197,623,46)
- }else if(kq){
+ }else if(id==='killer_queen'){
   p('M146 291L115 34L209 109Q302 67 406 99L512 28L467 232L471 322L389 444L283 441L198 355Z',face,9)
   p('M126 54L167 185L203 124ZM495 57L423 113L460 164Z',lo,4)
   p('M168 164L245 221L302 136L384 227L459 146L439 230L345 281L308 237L227 257Z',shade+'77',0)
@@ -126,7 +114,7 @@ module.exports=function guard(c,id){
   l('M225 291L256 374L333 403L408 365L433 301M294 353L395 342',lo,5)
   for(let i=0;i<4;i++)L(274+i*36,374,280+i*34,394,3,ink)
   char(306,589,()=>{E(0,0,83,82,gold(-80,159),8);p('M-49 -54L-21 -37L32 -37L59 -56L52 16L22 30V56H-19V30L-52 17Z',ink);E(-24,-2,13,13,pink);E(24,-2,13,13,pink)})
- }else if(hv){
+ }else if(id==='harvest'){
   E(282,245,231,213,plate(74,431),8)
   for(let i=0;i<5;i++)l('M79 '+(131+55*i)+'q190 -52 395 -22',shade,6)
   p('M56 217L296 202L498 218L454 341L88 328Z',ink)
@@ -135,14 +123,7 @@ module.exports=function guard(c,id){
   for(let i=0;i<3;i++)L(200,384+16*i,358,384+16*i,7,ink)
   E(338,564,103,111,gold(234,211),7);E(338,564,86,92,null,5,shade)
   c.font='bold 86px serif';c.fillStyle=shade;c.fillText('100',340,568)
- }else if(hd){
-  p('M119 138L392 121L455 248L413 350L353 430L265 389L208 293Z',face,8)
-  p('M105 179L74 16L395 33L442 129L596 172Q461 240 73 229L10 187Z',silver(77,505))
-  p('M83 118L426 129L438 168L92 167Z',base,5)
-  eye(294,269,.06,.96);eye(406,245,-.24,-.64)
-  l('M306 327L397 321L379 350L340 358L306 327')
-  for(let s of [-1,1])char(301,462,()=>{p('M0 -5Q104 -104 244 -74V127Q124 94 0 197Z',white,6);for(let i=0;i<6;i++)l('M23 '+(3+i*26)+'q83 -53 190 -48',lo,4)},s,0,1)
- }else if(bad){
+ }else if(id==='bad_company'){
   p('M146 206L457 128L483 342L389 426L282 422L187 346Z',face,7)
   p('M84 224Q56 12 279 24Q483 4 493 179L560 199L116 283Z',armor,7)
   l('M127 182L474 139M130 195L480 152',ink,6)
