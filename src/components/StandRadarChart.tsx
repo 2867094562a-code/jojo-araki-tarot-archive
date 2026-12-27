@@ -61,7 +61,9 @@ export const StandRadarChart: React.FC<StandRadarChartProps> = ({ stand, accentC
         {stand.abilitySummary}
       </p>
 
-      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[1.15fr_0.85fr]">
+      <div className={AXES.some(axis => stand.stats[axis.key] !== '?')
+        ? "grid grid-cols-1 items-center gap-3 sm:grid-cols-[1.15fr_0.85fr]"
+        : "hidden"}>
         <svg viewBox="0 0 340 304" className="mx-auto w-full max-w-[295px] overflow-visible">
           <circle cx={cx} cy={cy} r={maxR + 10} fill="#160B2A" stroke="#000" strokeWidth="4" />
           <circle cx={cx} cy={cy} r={maxR + 10} fill="none" stroke="#FFD23F" strokeWidth="2" strokeDasharray="6 4" />

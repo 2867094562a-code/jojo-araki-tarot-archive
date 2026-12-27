@@ -28,6 +28,10 @@ const star=require('./morioh/star-platinum.cjs')
 plate('star_platinum',0,0,1,0,c=>star(c,3))
 plate('star_platinum_p4',0,0,1,0,c=>star(c,4))
 plate('heavens_door',0,0,1,0,require('./morioh/heavens-door.cjs'))
-for (const id of ['the_world','silver_chariot','hierophant_green','magicians_red','the_fool','killer_queen','harvest','bad_company']) {
+for (const family of ['armor','beasts','arcana','relics']) {
+ const stands=require('./morioh/stardust-'+family+'.cjs')
+ for(const [id,draw] of Object.entries(stands)) plate(id,0,0,1,0,draw)
+}
+for (const id of ['killer_queen','harvest','bad_company']) {
  plate(id,0,0,1,0,c=>guardian(c,id))
 }

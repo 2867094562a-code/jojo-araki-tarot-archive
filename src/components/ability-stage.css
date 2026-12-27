@@ -17,6 +17,11 @@
   /* Keep Jotaro's visor below the eyes of his left-facing Stand. */
   [data-cast=jotaro] [data-stage=duo] .pose-user{width:71%;left:-14%}
   [data-cast=jotaro] [data-stage=duo] .pose-support{left:28%}
+  /* Leave the visor, beak, and mouth visible above the foreground silhouettes. */
+  :is([data-cast=dio_p3],[data-cast=avdol],[data-cast=iggy],[data-cast=vanilla_ice],[data-cast=boingo_oingo]) [data-stage=duo] .pose-user{width:70%;left:-11%}
+  :is([data-cast=dio_p3],[data-cast=iggy],[data-cast=boingo_oingo]) [data-stage=duo] .pose-support{left:28%}
+  [data-cast=hol_horse] [data-stage=duo] .pose-support{width:86%;height:83%;left:20%}
+  [data-cast=old_joseph] [data-stage=duo] .pose-support{width:92%;height:92%;left:21%}
 }
 @media(max-width:640px){
   .detail-nav .detail-part{display:none}
