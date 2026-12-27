@@ -1208,8 +1208,8 @@ const LEGACY_CAST: CharacterEntry[] = [
     },
     easterEgg: {
       type: 'hamon_ripple',
-      buttonLabel: '波纹呼吸 · 读心预判！',
-      hint: '点击或长按绽放金色波纹涟漪并播放年轻二乔经典读心预判原声',
+      buttonLabel: '波纹钢球 · 读心预判！',
+      hint: '长按蓄起波纹，松开后钢球会飞向你。再点一下，看二乔如何猜你的下一句。',
       voiceSrc: './voices/joseph_p2_q1_predict.mp3',
     },
   },
@@ -1259,8 +1259,8 @@ const LEGACY_CAST: CharacterEntry[] = [
     },
     easterEgg: {
       type: 'caesar_bubbles',
-      buttonLabel: '释放：可戳破波纹泡泡！',
-      hint: '全屏漂浮可戳破彩虹波纹泡泡，并播放西撒本人「シャボンランチャー」原声！',
+      buttonLabel: '波纹泡泡 · 泡沫割刀！',
+      hint: '点破迎面飞来的泡泡。每戳破七枚，试着接住那枚金红色的泡泡。',
       voiceSrc: './voices/caesar_q1_shabon.mp3',
     },
   },
@@ -1308,8 +1308,8 @@ const LEGACY_CAST: CharacterEntry[] = [
     },
     easterEgg: {
       type: 'hamon_ripple',
-      buttonLabel: '波纹呼吸 · 超级波纹涟漪',
-      hint: '点击或长按人物扩散耀眼黄金波纹同心圆与呼吸拟声词',
+      buttonLabel: '波纹围巾 · 艾哲红石',
+      hint: '长按蓄起波纹，松开后围巾会从两侧缠住眼前的艾哲红石。',
     },
   },
   {
@@ -1356,7 +1356,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'stroheim_uv',
       buttonLabel: '紫外线照射 · 世界第一！',
-      hint: 'Canvas 紫外线战术扫描光束 + 机枪弹壳雨 + 真·德意志科学世界第一原声',
+      hint: '拖动瞄准镜，点按锁定目标，紫外线会扫过你眼前的玻璃。',
       voiceSrc: './voices/stroheim_q1_sekaiichi.mp3',
     },
   },
@@ -1434,7 +1434,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'wamuu_sandstorm',
       buttonLabel: '风之流法 · 神砂岚！',
-      hint: 'Canvas 双旋风青金涡旋粒子风暴席卷屏幕并播放瓦姆乌原声',
+      hint: '拖动两道旋风，再点一下，让神砂岚在指尖合拢。',
       voiceSrc: './voices/wamuu_q1_awaken.mp3',
     },
   },
@@ -1480,8 +1480,8 @@ const LEGACY_CAST: CharacterEntry[] = [
     },
     easterEgg: {
       type: 'esidisi_flame',
-      buttonLabel: '500°C 沸血 ＆ 3秒暴哭冷静！',
-      hint: 'Canvas 沸血热浪突发漫画瀑布暴哭 3 秒后一秒恢复冷静 + 原声',
+      buttonLabel: '怪焰王 · 500°C 沸血！',
+      hint: '拖动沸血，等一等，看看他如何用眼泪冲掉热浪。',
       voiceSrc: './voices/esidisi_q1_cry.mp3',
     },
   },
@@ -1533,7 +1533,7 @@ const LEGACY_CAST: CharacterEntry[] = [
     easterEgg: {
       type: 'kars_ultimate',
       buttonLabel: '究极生物觉醒 · 辉彩滑刀！',
-      hint: 'Canvas 彩虹棱镜圣光 + 漫天洁白羽翼粒子 + 究极生物宣言原声',
+      hint: '拖动红石改变光的方向，点一下再斩一刀。退出后可查看究极形态。',
       voiceSrc: './voices/kars_q1_ultimate.mp3',
     },
   },

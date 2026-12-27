@@ -1,0 +1,103 @@
+.cae-water {
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,#0c727377,#120c36d9 95%);
+}
+.cae-water:before,.cae-water:after {
+  content:"";position:absolute;inset:0;
+  background:repeating-conic-gradient(from 42deg,#fff7 0deg .18deg,transparent .36deg 5deg,#53ffe4a3 5.2deg 5.7deg,transparent 5.8deg 11deg);
+  mask-image:radial-gradient(ellipse,transparent 13%,#000);
+}
+.cae-water:after {background:radial-gradient(#0009 17%,transparent 19%) 0 0/7px 7px}
+.cae-water i{
+  position:absolute;top:50%;left:50%;border:1.5px solid #b5fcff99;
+  aspect-ratio:1;border-radius:50%;translate:-50% -50%;
+  box-shadow:inset 2px 1px 3px #ffe0a9, 0 0 7px #76edf966;
+  animation:cae-rise 5s linear infinite;
+}
+.cae-orb{
+  position:absolute;
+  display:block;
+  touch-action:manipulation;
+  pointer-events:auto;
+  cursor:crosshair;
+  translate:-50% -50%;
+  border-radius:50%;
+  border:none;
+  background:transparent;
+  padding:0;
+  width:clamp(44px,min(var(--size),calc(20vw * var(--depth)),calc(15dvh * var(--depth))),220px);
+  aspect-ratio:1;
+  animation:cae-launch .79s var(--wait) cubic-bezier(.37,.07,.24,1) backwards,
+    cae-drift var(--period) calc(var(--wait) + .79s) infinite ease-in-out alternate;
+}
+.cae-film,.cae-film::before,.cae-film::after,.cae-film svg {
+  position:absolute;inset:0;width:100%;height:100%;
+  border-radius:50%;pointer-events:none;
+}
+.cae-film{
+  background:
+    radial-gradient(ellipse at 65% 81%,#fafffa7d,transparent 18%),
+    radial-gradient(circle at 37% 36%,#a0fff929,#a6e5ff09 36%,#ab80de43 52%,#54f8fbc9 67%,#ffe199ec 73%);
+  box-shadow:inset -3px -2px 8px #fff8, inset 0 0 0 1.7px #fcfff2,0 0 13px #67efe951;
+  transition:scale .18s;
+}
+.cae-film::before {
+  content:"";background:conic-gradient(from var(--angle),#a4fff6,#fff7ac,#ff79cb,#edcafe,#65f9fe,#ff80c5,#fbfeba,#a4fff6);
+  mask-image:radial-gradient(circle,#0000 29%,#0006 48%,#000 65%,transparent 71%);
+  animation:cae-dispersion var(--period) linear infinite alternate;
+}
+.cae-film::after{
+  content:"";background:radial-gradient(ellipse 9% 5% at 72% 87%,white,transparent),
+    radial-gradient(ellipse 29% 26% at 41% 16%,#fff8,transparent);
+}
+.cae-final .cae-film{
+  background:radial-gradient(circle at 45% 41%,#ffb15ddd,#da0a4599 42%,#740a50d6 54%,#ed193a 63%,#fff19d 68%);
+  box-shadow:0 0 18px #ffc439,0 0 36px #ff3775aa,inset 0 0 0 3px #fff99e;
+}
+.cae-final{z-index:4;width:clamp(61px,min(22vw,17dvh),216px)}
+.cae-orb:is(:hover,:focus-visible) .cae-film{scale:1.11}
+.cae-orb:focus-visible{outline:3px solid #f7ff9a;outline-offset:4px}
+.cae-film svg{overflow:visible}
+.cae-cut{
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:min(82vw,82vh);aspect-ratio:1;
+  animation:cae-cutter 4.1s ease-in infinite;
+}
+.cae-spray{position:absolute;pointer-events:none;z-index:8;animation:cae-splash .73s both}
+.cae-spray i{
+  position:absolute;rotate:var(--turn);width:10px;height:15px;
+  background:radial-gradient(at 29% 24%,#fff 13%,#fff5 18%,#34efea77 49%,#90fdff);
+  border:1px solid #fff;border-radius:58% 52% 76% 61%;
+  animation:cae-drop .66s ease-out both;
+}
+.cae-spray svg{position:absolute;left:0;top:0;translate:-50% -50%;width:clamp(180px,39vmin,480px);animation:cae-slice .57s ease-out both}
+.cae-last{
+  position:fixed;top:47%;left:50%;translate:-50% -50%;white-space:nowrap;
+  color:#fff6bf;font:italic 1000 clamp(23px,5vw,70px)/1.25 "Microsoft YaHei",sans-serif;
+  text-shadow:3px 4px #a40447,6px 6px #180522;
+  -webkit-text-stroke:4px #210a28;paint-order:stroke fill;z-index:10;
+  animation:cae-splash 1.8s both;
+}
+@keyframes cae-launch{
+  0%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.06)}
+  20%{opacity:.8}
+  78%{transform:translate(0,0) scale(1.18,.93)}
+  100%{transform:scale(1)}
+}
+@keyframes cae-drift{
+  0%{transform:translate(0,0)}
+  45%{transform:translate(6%,-7%) scale(.93,1.02)}
+  100%{transform:translate(-6%,7%) scale(1.07)}
+}
+@keyframes cae-rise{0%{transform:scale(.06);opacity:0}40%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(2);opacity:0}}
+@keyframes cae-dispersion{to{transform:rotate(212deg)}}
+@keyframes cae-cutter{0%{transform:scale(.02);opacity:0}12%{opacity:.65}24%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes cae-slice{0%{transform:scale(.12) rotate(-45deg)}65%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(24deg)}}
+@keyframes cae-drop{0%{transform:translateY(10px) scale(.65)}
+  22%{transform:translateY(42px) scale(1.25,1.8)}
+  100%{transform:translateY(var(--reach)) scale(0)}}
+@keyframes cae-splash{0%{opacity:.2}12%,77%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .cae-orb,.cae-film::before{animation:none}
+  .cae-cut,.cae-water i,.cae-spray i,.cae-spray svg{display:none}
+}

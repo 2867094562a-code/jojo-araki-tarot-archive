@@ -1,5 +1,7 @@
 import type { Frame } from './frame'
 import type { CharacterEntry } from '../../data/characters'
+import { postcard } from './postcard'
+import { tendency } from './tendency'
 import { phantom } from './phantom'
 import { stardust } from './stardust'
 import { arsenal } from './arsenal'
@@ -11,6 +13,8 @@ const colors: Record<string, [string,string,string]> = {
   jonathan:['#240d23','#bc1d34','#ffdf66'],zeppeli:['#0b2136','#285370','#97fff4'],
   tonpetty:['#170b37','#743869','#ffeba5'], erina:['#0b1935','#11749d','#ffd1e2'],
   bruford:['#120a21','#502e84','#d2fff9'],tarkus:['#280d21','#942d21','#ffc453'],
+  joseph_p2:['#12113b','#593886','#ffd963'], lisalisa:['#130f38','#262879','#94f9fa'],
+  santana:['#251025','#a33d2b','#ffbc5c'], suzi_q:['#261239','#c33666','#ffdc92'],
   holly:['#101a29','#17574d','#ffcdcd'], empress:['#15091d','#771344','#ffa2c2'],
   josuke_p4:['#1d0b37','#b7147d','#64fff7'], okuyasu:['#080d2c','#183fb4','#8cfbff'],
   keicho:['#141225','#75372b','#ffc254'], koichi:['#041d26','#007454','#b3ff3f'],
@@ -112,6 +116,7 @@ function actionLines(f:Frame,age:number,charge:number){
 }
 const focus:Record<string,number>={
   jonathan:.81,zeppeli:1.02,tonpetty:1.2,erina:1.08,bruford:1.15,tarkus:.74,holly:1.12,empress:.4,
+  joseph_p2:.88,lisalisa:1.13,santana:.98,suzi_q:1.02,
   josuke_p4:1.51,okuyasu:1.27,keicho:.74,koichi:.57,tamami:.8,rohan:.61,shigechi:1.87,yukako:1.1,jotaro_p4:1.9,kira_p4:1.65}
 
 export function render(f:Frame,hero:HTMLCanvasElement,bg:HTMLCanvasElement,c:CharacterEntry){
@@ -125,7 +130,7 @@ export function render(f:Frame,hero:HTMLCanvasElement,bg:HTMLCanvasElement,c:Cha
   g.globalAlpha=id==='jotaro_p4'?.30:id==='josuke_p4'||id==='okuyasu'?.48:.68
   g.drawImage(bg,left,top,right-left,bottom-top)
   g.globalAlpha=1
-  const vfx=c.part===1?phantom:c.part===3?stardust:id==='keicho'||id==='tamami'||id==='shigechi'?arsenal:
+  const vfx=c.part===1?phantom:c.part===2?(id==='suzi_q'?postcard:tendency):c.part===3?stardust:id==='keicho'||id==='tamami'||id==='shigechi'?arsenal:
     id==='jotaro_p4'||id==='kira_p4'?chrono:
     id==='yukako'||id==='koichi'||id==='rohan'?resonance:null
   if(id==='kira_p4' && f.origin){
@@ -199,6 +204,7 @@ export function render(f:Frame,hero:HTMLCanvasElement,bg:HTMLCanvasElement,c:Cha
   g.translate((wide?left+322:500)+rise*690,foot);g.scale(tall?1:wide?.66:.58,tall?1:wide?.66:.58);g.rotate(-.063);g.transform(1,0,-.11,1,0,0)
   const title=c.stand?.name ?? ({
     jonathan:'绯红波纹疾走', zeppeli:'仙道波纹', tonpetty:'宿命之眼', erina:'河畔清流',
+    joseph_p2:'波纹钢球飞旋', lisalisa:'波纹围巾', santana:'肋骨刀刃', suzi_q:'远方来信',
     bruford:'头发剑',tarkus:'双首龙锁链',holly:'荆棘蔷薇',
   } as Record<string,string>)[id] ?? c.tarotName
   const size=title.length>6?97:120

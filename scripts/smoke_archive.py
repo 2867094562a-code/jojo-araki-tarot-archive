@@ -18,12 +18,9 @@ with sync_playwright() as driver:
     page.evaluate('''async ()=>{await Promise.all(Array.from(document.images,i=>{
       i.loading="eager";return i.decode()
     }))}''')
-    part_two = set()
     for part,count in enumerate([48,8,9,21,10]):
         page.locator('.press-filters nav button').nth(part).click()
         assert page.locator('[data-hero]').count() == count
-        if part == 2:
-            part_two.update(page.locator('[data-hero]').evaluate_all('cards=>cards.map(c=>c.dataset.hero)'))
     page.get_by_role('searchbox').fill('killer queen')
     assert page.locator('[data-hero]').count() == 1
     page.locator('.press-filters nav button').first.click()
@@ -39,19 +36,30 @@ with sync_playwright() as driver:
         trigger=page.locator('[data-trigger]')
         key=trigger.get_attribute('data-trigger')
         trigger.evaluate("b=>b.click()")
-        if key in ('signature','hamon_ripple','caesar_bubbles'):
+        if key in ('signature','hamon_ripple'):
             page.wait_for_selector('[data-power="'+hero+'"]', state='attached')
-            if hero not in part_two:  # Part 2 keeps its interactions on the portrait.
-                show = page.locator('[data-show="'+hero+'"][open][data-frozen]')
+            show = page.locator('[data-show="'+hero+'"][open][data-frozen]')
+            show.wait_for(state='visible')
+            if hero in ('koichi','kira_p4','tamami','santana','suzi_q','joseph_p2'):
+                show.locator('.morioh-action').click()
                 show.wait_for(state='visible')
-                if hero in ('koichi','kira_p4','tamami'):
-                    show.locator('.morioh-action').click()
-                    if hero=='koichi':
-                        page.wait_for_selector('.pose-user[src*="koichi-"]', state='attached')
-                    elif hero=='kira_p4':
-                        assert page.locator('[data-quick]').count()
-                    else:
-                        assert '再次上锁' in show.locator('.morioh-hint').inner_text()
+                if hero=='koichi':
+                    page.wait_for_selector('.pose-user[src*="koichi-"]', state='attached')
+                elif hero=='kira_p4':
+                    assert page.locator('[data-quick]').count()
+                elif hero in ('tamami','santana','suzi_q'):
+                    hint = {'tamami':'再次上锁','santana':'再次包围','suzi_q':'2 / 3'}[hero]
+                    assert hint in show.locator('.morioh-hint').inner_text()
+        elif key=='caesar_bubbles':
+            page.locator('.cae-orb').first.wait_for(state='visible')
+            for _ in range(7):
+                page.locator('.cae-orb:not(.cae-final)').first.evaluate('el=>el.click()')
+            page.locator('.cae-final').first.wait_for(state='visible')
+        elif key in ('stroheim_uv','kars_ultimate','wamuu_sandstorm','esidisi_flame'):
+            panel = page.locator('dialog[data-egg="'+key+'"][open]')
+            panel.locator('.caster-tag').wait_for(state='visible')
+            if hero=='kars':
+                assert panel.locator('.cast-front').get_attribute('src').find('kars_ultimate')>=0
         page.wait_for_timeout(95)
         print(i+1,hero,key,flush=True)
     open_card('rohan')

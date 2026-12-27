@@ -81,8 +81,8 @@ export const ADDITIONAL_EGGS: Record<string,EggConfig> = Object.fromEntries([
  ['erina','艾莉娜 · 河畔清流','轻点画面，让花瓣随着水波向外漂流。'],
  ['bruford','黑骑士 · 头发剑','长发牵引剑刃横扫而来，在玻璃上留下一道裂缝。'],
  ['tarkus','双首龙 · 锁链','点击收紧铁链，再次点击打破枷锁。'],
- ['suzi_q','丝吉 · 明信片','点击寄出明信片，再次点击更换邮戳。'],
- ['santana','桑塔纳 · 潜入','点立绘，观察身体如何穿过狭窄的通风口。'],
+ ['suzi_q','丝吉Q · 远方来信','接住寄给你的明信片，再点一下，集齐三座城市的邮戳。'],
+ ['santana','桑塔纳 · 肋骨刀刃','肋骨从两侧合拢，再点一次就能撑开包围。'],
  ['holly','荷莉 · 荆棘蔷薇','荆棘从视野四周攀来，花朵沿着藤蔓绽放。'],
  ['empress','女帝 · 寄生','连续点击喂养女帝。第六次，寄生会占据你的视野。']
 ].map(([id,buttonLabel,hint])=>[id,{type:'signature',buttonLabel,hint}]))

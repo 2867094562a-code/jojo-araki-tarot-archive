@@ -27,6 +27,8 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
   const canvas=useRef<HTMLCanvasElement>(null)
   const {id}=c
   const hint:Record<string,string>={
+    joseph_p2:'再猜一句',lisalisa:'再次挥出围巾',santana:cue.count%2?'撑开肋骨':'再次包围',
+    suzi_q:'下一张明信片 · '+((cue.count-1)%3+1)+' / 3',
     tarkus:cue.count%2?'击碎锁链':'重新锁紧',empress:cue.count<6?'继续喂养':'重新寄生',
     tamami:cue.count%2?'再点一次，挣脱心锁':'再次上锁',
     koichi:cue.count%2?'切回原来发型':'再次觉醒',
@@ -42,7 +44,7 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
     let stop=false,raf=0
     let silence=()=>{}
     const support=getSvgUrl(c.stand?.standSvgId)
-    const duration=id==='kira_p4'?(cue.quick?1.6:3.25):2.85
+    const duration=id==='suzi_q'?4.6:id==='joseph_p2'?3.6:id==='kira_p4'?(cue.quick?1.6:3.25):2.85
     const memory=cue.count%2?'你翻开了岸边露伴的档案':'你第'+cue.count+'次打开了天堂之门'
     const f:Frame={ctx,id,t:0,duration,quick:cue.quick,count:cue.count,memory,
       origin: cue.origin,pass:'back',left:0,top:0,right:1000,bottom:1000}
@@ -88,7 +90,7 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
           detonated=true
         }
         dirty=false;frozen=hold
-        f.t=reduced?(id==='kira_p4'?(cue.quick ? .26 : detonated ? 1.91 : 1.14):id==='josuke_p4'?.77:1.22):t
+        f.t=reduced?(id==='kira_p4'?(cue.quick ? .26 : detonated ? 1.91 : 1.14):id==='josuke_p4'?.77:c.part===2?1.66:1.22):t
         if(el.dataset.frozen!==String(hold)) el.dataset.frozen=String(hold)
         const fade=Math.min(1,(duration-t)/.27,(t+.02)/.09)
         el.style.opacity=String(reduced?1:fade)

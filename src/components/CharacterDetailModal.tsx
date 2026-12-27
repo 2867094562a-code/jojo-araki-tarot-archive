@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import type { AnimeStill, CharacterEntry, EasterEggType } from '../data/characters';
 import { MoriohShow } from './morioh/MoriohShow';
-import { playSignature } from '../utils/signature';
 import { AbilityStage, type Cue } from './AbilityStage';
 import { getSvgUrl } from '../data/svgRegistry';
 import { StandRadarChart } from './StandRadarChart';
@@ -106,7 +105,6 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
   const [show, setShow] = useState(false);
   const endShow = useCallback(() => setShow(false), []);
   const swipe = useRef(0);
-  const stage = useRef<HTMLDivElement>(null);
   const copyTimer = useRef<number | undefined>(undefined);
   const userSvg = getSvgUrl(character.id === 'koichi' && cue.count % 2 ? 'koichi_awake' : character.svgId);
   const secondarySvgId = character.stand?.standSvgId ?? character.altSvgId;
@@ -174,25 +172,15 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
 
   const runEgg = (egg?: EasterEggType, voiceSrc?: string, x?: number, y?: number) => {
     if (!egg) return;
-    const rect = stage.current?.getBoundingClientRect();
-    const px = x ?? (rect ? rect.left + rect.width/2 : window.innerWidth/2);
-    const py = y ?? (rect ? rect.top + rect.height/2 : window.innerHeight/2);
-    if (egg === 'signature' || egg === 'hamon_ripple' || egg === 'caesar_bubbles') {
+    if (egg === 'signature' || egg === 'hamon_ripple') {
       const now = performance.now();
       const quick = character.id === 'kira_p4' && show && cue.count > 0 && !cue.quick && now - cue.start < 1650;
       const origin=quick ? cue.origin : x===undefined||y===undefined?undefined:{u:x/window.innerWidth,v:y/window.innerHeight};
       setCue({ count: character.id==='empress' && cue.count===6?1:cue.count + 1, start: now, quick, origin });
-      if (character.part===1 && egg==='hamon_ripple') {
-        if(voiceSrc)onPlayVoice(voiceSrc);
-        setShow(true);
-        return;
-      }
-      if (egg === 'signature') {
-        if (character.id === 'koichi') setStageMode('user');
-        if (character.part!==2) setShow(true);
-        else playSignature(character.id);
-        return;
-      }
+      if (voiceSrc) onPlayVoice(voiceSrc);
+      if (character.id === 'koichi') setStageMode('user');
+      setShow(true);
+      return;
     }
     if (egg === 'dio_timestop') {
       onStopVoice();
@@ -222,10 +210,6 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     } else if (egg === 'caesar_bubbles') {
       jojoSound.playHamonCrackle();
       onToggleBubbles();
-      onSpawnHamonWave({ id: Date.now(), x: px, y: py });
-    } else if (egg === 'hamon_ripple') {
-      jojoSound.playHamonCrackle();
-      onSpawnHamonWave({ id: Date.now(), x: px, y: py });
     } else {
       if (egg === 'kars_ultimate' && secondarySvg) {
         setStageMode('stand');
@@ -409,7 +393,6 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
             {/* Central Portrait SVG Container (Desktop Click + Mobile Touch Ready!) */}
             <div
               onClick={handlePortraitClick}
-              ref={stage}
               data-stage={stageMode}
               onPointerDown={startHold}
               onPointerUp={clearHold}

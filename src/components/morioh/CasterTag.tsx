@@ -5,7 +5,7 @@ import './caster.css'
 
 export function CasterTag({id,egg}:{id?:string;egg?:EasterEggType|null}) {
   const c=CHARACTERS.find(person=>id ? person.id===id : egg&&person.easterEgg?.type===egg)
-  if(!c || c.part===2)return null
+  if(!c)return null
   const second=getSvgUrl(c.stand?.standSvgId)
   return <>
     {c.id==='dio_p1' && <div className="vampire-frost" aria-hidden>
@@ -37,7 +37,7 @@ export function CasterTag({id,egg}:{id?:string;egg?:EasterEggType|null}) {
     <div className="caster-tag" aria-hidden style={{'--cast-color':c.cardTint,'--cast-paint':c.accentColor} as CSSProperties}>
       <div className="cast-cut"><div>
         {second&&<img src={second} alt=""/>}
-        <img className="cast-front" src={getSvgUrl(c.svgId)} alt=""/>
+        <img className="cast-front" src={getSvgUrl(c.id==='kars'?c.altSvgId:c.svgId)} alt=""/>
       </div></div>
       <span>{c.name}　★　{c.stand?.enName ?? c.tarotName}</span>
     </div>

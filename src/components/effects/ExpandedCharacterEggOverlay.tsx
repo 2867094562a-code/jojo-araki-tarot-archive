@@ -74,11 +74,11 @@ const labels: Partial<Record<EasterEggType, EffectLabel>> = {
   vanilla_void: { name: '亚空瘴气', title: '你的视野在消失！', action: '拖动黑洞，点按吸进碎片', ink: '#ddbbff' },
   mariah_magnet: { name: '巴斯提女神', title: '你成了磁铁！', action: '拖动磁极，点按释放电弧', ink: '#59efff' },
   dio_freeze: { name: '气化冷冻法', title: 'WRYYYYYY!!', action: '点按或拖动，在画面上凝结冰晶', ink: '#99efff' },
-  wamuu_sandstorm: { name: '风之流法', title: '神砂岚！！', action: '拖动双旋风，点按聚拢风眼', ink: '#88f3ff' },
-  kars_ultimate: { name: '究极生物', title: '辉彩滑刀！', action: '拖动光源，点击挥出光刃', ink: '#fff495' },
+  wamuu_sandstorm: { name: '风之流法', title: '神砂岚卷向你！', action: '拖动双旋风，点按聚拢风眼', ink: '#88f3ff' },
+  kars_ultimate: { name: '究极生物', title: '辉彩滑刀！', action: '拖动红石，点按挥出光刃', ink: '#fff495' },
   jgeil_mirror: { name: '倒吊男', title: '它在你的倒影里！', action: '拖动硬币，改变光线落点', ink: '#ffdc60' },
-  esidisi_flame: { name: '怪焰王流法', title: '怪焰王大车轮！！', action: '拖动沸血，看艾斯迪斯如何冷静下来', ink: '#ff907e' },
-  stroheim_uv: { name: '紫外线照射装置', title: '德意志科学技术世界第一！！', action: '拖动瞄准镜，点击锁定照射', ink: '#9bdfff' },
+  esidisi_flame: { name: '怪焰王流法', title: '怪焰王大车轮！！', action: '拖动沸血，等他哭完再看', ink: '#ff907e' },
+  stroheim_uv: { name: '紫外线照射装置', title: '你被紫外线锁定了！', action: '拖动瞄准镜，点按锁定照射', ink: '#9bdfff' },
   hol_horse_bullet: { name: '皇帝', title: '子弹追上你了！', action: '移动引导子弹，点按再开一枪', ink: '#ffce5b' },
   ndoul_geb: { name: '盖布神', title: '听见你的脚步了！', action: '点按出声，把水刃引开', ink: '#5bdeff' },
   pet_shop_icicles: { name: '荷鲁斯神', title: '冰锥迎面袭来！', action: '点按击碎，滑动扫开冰雨', ink: '#a5efff' },
@@ -88,6 +88,10 @@ const labels: Partial<Record<EasterEggType, EffectLabel>> = {
 // The camera plane is 800 units on the short side. Timelines are evaluated
 // from the current gesture so that input restarts the attack without new RAFs.
 const attacks: Partial<Record<EasterEggType, [string, string, string]>> = {
+  wamuu_sandstorm: ['#97ffef', '#007580', 'ゴオッ'],
+  kars_ultimate: ['#ffe97b', '#702292', 'シュッ'],
+  esidisi_flame: ['#ffbe56', '#a82738', 'ボウッ'],
+  stroheim_uv: ['#9bf9ff', '#42248c', 'ビーム'],
   vanilla_void: ['#c382ff', '#5c196f', 'ガオン'],
   mariah_magnet: ['#7ff9ff', '#126781', 'ビリッ'],
   jgeil_mirror: ['#ffd572', '#5c416b', 'キラッ'],
@@ -504,6 +508,232 @@ function audienceStage(c: CanvasRenderingContext2D, egg:EasterEggType, reduced:b
     }
   }
 
+  // Two helical winds seen down their axes. A tap brings both eyes together.
+  function sandstorm(x:number,y:number,t:number,u:number) {
+    const hit=sin(unit((u-.28)*1.55)*Math.PI);
+    const size=.19+.81*ease(t*1.7);
+    for(const side of [-1,1]) {
+      place(x+side*(184-136*hit),y+side*(48+18*sin(t*3)),size,-.21);
+      c.scale(side,1);
+      const light=side<0 ? '#ccffff':'#ffef94', mid=side<0?'#3fe3ed':'#efa92e';
+      halo(0,0,305,mid+'b0');
+      // Receding funnel behind the sharply lit leading edges.
+      for(let i=0;i<16;i++) {
+        const r=186-i*10;
+        oval(-i*4,-i*2,r,r*.78,i%2?'#07153040':'#0b274b55',mid+'aa',2);
+      }
+      for(let i=0;i<11;i++) {
+        const depth=(i/11+t*.68)%1;
+        place(-52+depth*66,0,.21+1.12*depth+hit*.5,i*2.4+4.7*t);
+        c.globalAlpha*=unit((1-depth)*6);
+        path('M-189 84Q-267 -38 -124 -159Q8 -258 158 -100Q27 -192 -104 -100Q-202 -22 -189 84Z',mid,ink,4);
+        path('M-200 27Q-182 -205 84 -153Q-46 -176 -124 -101Q-170 -67 -200 27Z',light);
+        path('M-213 82Q-276 -99 -89 -186M-184 71Q-139 -99 16 -102',undefined,white,3);
+        c.restore();
+      }
+      for(let i=0;i<18;i++) {
+        const z=(i*.618+t*.94)%1;
+        const a=i*2.4+t*2;
+        const r=80+360*z*z;
+        place(r*cos(a),r*sin(a),.13+z*z*1.54,a+t*3);
+        path('M-25 -23L11 -28L32 1L15 27L-20 10Z','#ad6354',ink,3);
+        path('M-25 -23L11 -28L-1 -5L-20 10Z','#ffce7d');
+        path('M11 -28L32 1L-1 -5Z','#e69054');
+        c.restore();
+      }
+      c.restore();
+    }
+    strike(x-23,y+78,u-.62,1.22);
+    strike(x+161,y-73,u-.82,.73);
+  }
+
+  function ultimate(x:number,y:number,t:number,u:number) {
+    const spread=ease(t*1.65);
+    place(x,y,.21+spread*.79);
+    halo(0,0,442,'#ffe16eec');
+    c.save(); c.rotate(t*.28);
+    for(let i=0;i<24;i++) {
+      c.rotate(tau/24);
+      path('M0 0L1400 -68L1400 85Z', ['#ffe47a55','#ff50dc50','#67fff641'][i%3]);
+    }
+    c.restore();
+    for(const side of [-1,1]) {
+      place(0,0,1,side*(.1*cos(t*2)+(1-spread)*1.26)); c.scale(side,1);
+      for(let i=0;i<13;i++){
+        place(40+i*3,32+i*7,1-i*.044,-.7+i*.091);
+        const feather=gradient(160,-69, '#5e4095','#cba6e3','#fff9d5',white);
+        path('M0 -8Q114 -143 233 -101Q324 -40 481 -79Q419 -15 323 -18L337 -30L290 -17Q195 -47 151 6L113 23L124 8L44 65Z',feather,ink,5);
+        path('M70 0Q168 -109 296 -60Q372 -34 444 -61Q382 -23 296 -48Q182 -84 70 0Z','#b98dd3');
+        c.restore();
+      }
+      c.restore();
+    }
+    // Facets of the red stone throw the sun back at the viewer.
+    place(0,-23,.99+.045*sin(6*t),.11);
+    path('M0 -174L108 -85L126 69L0 184L-126 69L-108 -85Z',gradient(92,111,white,'#f8c93e','#a05b23','#fffbb6'),ink,8);
+    path('M0 -150L91 -74L107 57L0 158L-107 57L-91 -74Z','#bc0c43',ink,5);
+    path('M0 -150L-38 -42L-91 -74ZM-38 -42L-55 47L-107 57ZM0 158L-55 47L55 47ZM91 -74L55 47L107 57Z','#ff5c58');
+    path('M0 -150L-38 -42L38 -42L91 -74ZM0 158L55 47L107 57ZM-91 -74L-55 47L-107 57Z','#650837');
+    path('M-38 -42H38L55 47H-55Z',gradient(34,44,'#fffb9f','#ff373c','#95093f'));
+    sparkle(-37,-43,63+10*cos(t*6)); sparkle(90,50,31);
+    c.restore();
+    c.restore();
+    const v=unit((u-.22)*1.85);
+    if(u<1.82) {
+      place(x+480*(1-ease(v)),y-171*(1-ease(v)),.2+ease(v)*1.28,-.84+.38*ease(v));
+      c.globalAlpha*=unit((1.82-u)*1.7);
+      const blade=gradient(2,60,'#210936','#7cf6ff',white,'#91abee','#4e327a','#f8edff');
+      path('M-695 83Q-164 -46 534 -104Q254 -28 -22 49L-13 31L-91 58L-76 38L-222 77L-183 51L-355 99L-312 72Z',blade,ink,6);
+      path('M-600 69Q-69 -46 534 -104Q-15 -25 -600 69Z',white);
+      path('M-448 72L411 -77L-95 29L-175 34Z','#7856b3');
+      sparkle(318-570*v,-68+96*v,119); c.restore();
+    }
+    for(let i=0;i<14;i++) {
+      const z=(t*.35+i*.618)%1,a=i*2.4+t*.31;
+      place(x+(236+344*z)*cos(a),y+(242+292*z)*sin(a),.22+z,a+t);
+      path('M-56 0Q-39 -25 -4 -20L-17 -10L9 -19L55 0L21 17L12 8L14 18Q-25 23 -56 0Z',white,'#975395',2);
+      path('M-64 0L37 1',undefined,'#ae7dac',3); c.restore();
+    }
+  }
+
+  // The first spray hits the lens, the tears wash over it, and the last
+  // drops settle. This clock intentionally survives pointer gestures.
+  function blood(x:number,y:number,w:number,h:number,t:number,age:number) {
+    if(age<1.6) {
+      const v=.12+.88*ease(t*1.45);
+      place(x,y,v,t*1.53);
+      halo(0,0,468,'#ff721d');
+      for(let i=0;i<9;i++) {
+        c.rotate(tau/9);
+        const r=169+40*sin(7*t+i);
+        c.beginPath(); c.moveTo(0,0);
+        c.bezierCurveTo(-32,-72,145,-64,r,0);
+        c.bezierCurveTo(r+45,91,320,77,350,46*cos(i+t));
+        edge(ink,31); edge('#b61733',24); edge('#f84d2a',14); edge('#ffe69a',4);
+        place(r,0,.44+.73*(.5+.5*sin(6*t+i)),.84);
+        path('M-40 28Q-123 -10 -62 -98L-66 -48Q-12 -65 9 -150L35 -46L46 -74Q113 -2 48 36Z','#ff6225',ink,5);
+        path('M-26 31Q-81 -15 -36 -47L-29 -22L5 -93L26 -16L48 -35Q62 13 31 31Z','#ffdb46');
+        oval(0,0,52,48,gradient(5,47,'#ffdc71','#fd3734','#990b3e'),ink,5);
+        oval(-14,-21,17,9,white); c.restore();
+      }
+      oval(0,0,78,78,'#ec1d36',ink,7);
+      for(let i=0;i<7;i++) {
+        c.rotate(tau/7);
+        path('M-32 -49Q6 -78 41 -32L18 -33Q12 -58 -32 -49Z','#ffc44c');
+      }
+      halo(0,0,62,'#ffe484'); c.restore();
+      for(let i=0;i<27;i++) {
+        const z=(t*1.1+i*.618)%1, a=i*2.4;
+        place(x+z*438*cos(a),y+z*420*sin(a),.08+z*z*1.3,a-1.57);
+        path('M0 -59Q50 11 0 20Q-49 14 0 -59Z','#ee2933',ink,3);
+        oval(-6,-11,4,8,'#fff29d'); c.restore();
+      }
+      return;
+    }
+    const settle=unit((age-3.75)/.55);
+    const eyeY=y-65;
+    place(x,eyeY,.43+.57*(reduced?1:ease((age-1.6)*4)),-.08);
+    path('M-382 -90L328 -170L381 31L-327 139Z',gradient(18,108,'#802952','#ed9371','#ffcca3'),ink,10);
+    for(const side of [-1,1]) {
+      c.save(); c.scale(side,1);
+      if(settle<1) {
+        path('M38 4Q160 -182 294 0Q191 77 38 4Z',white,ink,9);
+        oval(161,-12,46,52,'#d89324',ink,8); oval(161,-12,20,29,ink); oval(149,-30,9,9,white);
+        path('M33 -7Q143 -151 284 -38L230 -109L244 -83Q118 -116 33 -7Z',ink);
+        path('M80 32Q153 8 229 26M259 28L288 34M260 38L281 51',undefined,ink,4);
+      } else {
+        path('M41 -23Q127 57 276 -32Q181 11 41 -23ZM41 -60Q125 -114 261 -70Q152 -78 41 -60Z',ink);
+      }
+      c.restore();
+    }
+    c.restore();
+    if(settle<1) {
+      c.save(); c.globalAlpha=1-settle;
+      for(const side of [-1,1]) {
+        const start=x+side*157;
+        const end=start+side*104;
+        c.beginPath(); c.moveTo(start,eyeY+28-side*14);
+        c.bezierCurveTo(start+side*113,eyeY+26,end-side*97,h*.74,end,h+100);
+        edge(ink,103); edge('#239bcf',95); edge('#6bf1fe',77); edge('#dbffff',23);
+        for(let i=0;i<16;i++) {
+          const z=(t*.86+i*.618)%1;
+          place(start+side*(66+sin(i*12)*80+z*81),eyeY+21+z*(h-eyeY),.45+z,-side*.36);
+          path('M0 -31Q29 17 0 21Q-26 18 0 -31Z','#9ffcff',white,3); c.restore();
+        }
+      }
+      c.restore();
+    } else {
+      halo(w*.5,eyeY+203,190,'#8ff9ee6f');
+      sparkle(x-237,eyeY-90,55); sparkle(x+297,eyeY+29,39);
+    }
+  }
+
+  function ultraviolet(x:number,y:number,w:number,h:number,t:number,u:number) {
+    const lock=unit(u/.48), fire=sin(Math.PI*unit((u-.42)/1.53));
+    const sweep=y+(1-lock)*h*.32*sin(8*t);
+    const steel=gradient(130,132,'#243454','#8793aa','#f8f7e8','#668ea7','#25325a','#bcf5ff');
+    place(x,sweep,.45+.55*ease(t*2)+fire*.2);
+    // A ring of shutters on the UV projector folds away from the lens.
+    oval(0,0,203,203,steel,ink,9);
+    oval(0,0,179,179,'#241d43',ink,7);
+    for(let i=0;i<12;i++) {
+      c.rotate(tau/12);
+      path('M-36 -203H36L32 -174H-32Z','#839aae',ink,4);
+      oval(0,-189,8,8,'#353655',ink,2);
+      path('M-4 -191L4 -187',undefined,white,2);
+      place(0,0,1,t*.35);
+      path('M-21 -168L56 -161L111 -42L52 -92Z',steel,ink,4);
+      c.restore();
+    }
+    oval(0,0,110,110,'#462586',ink,8);
+    oval(0,0,99,99,gradient(18,100,'#401158','#7d48ff','#85faff','#771ff8'),'#affbff',5);
+    oval(0,-23,68,38,'#ddf9ff61');
+    oval(-34,-51,20,9,white);
+    halo(0,0,76+fire*237,'#b58aff');
+    const radius=335-104*ease(lock);
+    oval(0,0,radius,radius,undefined,'#96f3ff',3);
+    for(let i=0;i<48;i++) {
+      c.rotate(tau/48); c.fillStyle=i%12===0?'#fff76d':'#86f8ff';
+      c.fillRect(radius-5,-2,i%12===0?57:i%3===0?19:9,4);
+    }
+    c.save(); c.rotate(t*.79);
+    for(let i=0;i<8;i++) {
+      c.rotate(tau/8);
+      if(i%2) path('M200 -39L241 0L200 39L219 0Z','#fff76d',ink,3);
+      if(fire>0) {
+        c.save(); c.globalAlpha*=fire*.78;
+        path('M0 0L1290 -126L1290 94Z','#aa78ff80');
+        path('M0 0L1290 -21L1290 16Z','#b3f7ff'); c.restore();
+      }
+    }
+    c.restore();
+    sparkle(0,0,39+fire*202,t*.2);
+    c.restore();
+    c.save();
+    c.globalAlpha*=.34+fire*.56;
+    c.fillStyle='#87fcff'; c.fillRect(0,sweep-3,w,6);
+    for(let i=0;i<5;i++) {
+      const z=(t*1.4+i*.2)%1;
+      c.fillStyle='#9766ff2b'; c.fillRect(0,sweep-41*z,w,82*z);
+    }
+    c.restore();
+    for(let i=0;i<12;i++) {
+      const z=(.618*i+t*.48)%1;
+      const side=i%2?1:-1;
+      place(x+side*(183+z*355),y+z*z*h*.6-157*sin(z*Math.PI)-86*cos(i*4),.29+z*1.26,z*6+i);
+      path('M-59 -19H24L39 -13H53V13H39L24 19H-59Z',gradient(0,20,'#5d3032','#eb8b33','#fff19e','#c57228','#622532'),ink,4);
+      path('M-48 -18V18M-41 -17V17',undefined,ink,3);
+      oval(53,0,7,13,'#5f263e','#ffdf72',3); c.restore();
+    }
+    if(u>.55 && u<1.59) {
+      c.save(); c.globalAlpha*=unit(1.59-u);
+      const radius=62+ease(u-.55)*Math.max(w,h)*.58;
+      oval(x,y,radius,radius,undefined,'#b1eeff',8);
+      oval(x,y,radius*.98,radius*.98,undefined,'#ba9aff',4);
+      c.restore();
+    }
+  }
+
   function cardBurst(w:number,h:number,t:number,u:number,index:number) {
     const hit=ease(u*2.1);
     const yes=index===2;
@@ -569,6 +799,10 @@ function audienceStage(c: CanvasRenderingContext2D, egg:EasterEggType, reduced:b
     }
     c.fillStyle=accent+'29'; c.fill(); c.restore();
     switch (egg) {
+      case 'wamuu_sandstorm': sandstorm(x,y,t,cycle); break;
+      case 'kars_ultimate': ultimate(x,y,t,cycle); break;
+      case 'esidisi_flame': blood(x,y,w,h,t,age); break;
+      case 'stroheim_uv': ultraviolet(x,y,w,h,t,cycle); break;
       case 'vanilla_void': abyss(x,y,t,elapsed); break;
       case 'mariah_magnet': magnet(x,y,t,elapsed); break;
       case 'jgeil_mirror': mirror(x,y,w,h,t,cycle); break;
@@ -736,6 +970,8 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         } else if (tap && (!prev || now() - prev.born > .18)) {
           if (activeEgg === 'kars_ultimate' || activeEgg === 'jgeil_mirror') jojoSound.playMetallicSlash();
           if (activeEgg === 'mariah_magnet') jojoSound.playHamonCrackle();
+          if (activeEgg === 'stroheim_uv') jojoSound.playHamonCrackle();
+          if (activeEgg === 'wamuu_sandstorm') jojoSound.playTarotSpin();
           if (activeEgg === 'ndoul_geb') jojoSound.playWaterSlash();
           if (activeEgg === 'pet_shop_icicles') jojoSound.playIceShatter();
         }
@@ -749,25 +985,6 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
       else invalidate();
     };
-    const count = (n: number) => Math.round(n * (window.innerWidth < 600 ? .56 : 1));
-    // Seed particles once per activation.
-
-    const feathers = Array.from({ length: activeEgg === "kars_ultimate" ? count(42) : 0 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      vx: -0.8 + Math.random() * 1.6,
-      vy: 1.2 + Math.random() * 2.2,
-      rot: Math.random() * Math.PI * 2,
-      size: 14 + Math.random() * 20,
-    }));
-
-    const shells = Array.from({ length: activeEgg === "stroheim_uv" ? count(38) : 0 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: -Math.random() * window.innerHeight,
-      vy: 5 + Math.random() * 8,
-      vx: (Math.random() - 0.5) * 3,
-      rot: Math.random() * Math.PI * 2,
-    }));
 
     // Fractal Frost recursive branch helper
     const drawFrostBranch = (x: number, y: number, len: number, ang: number, depth: number) => {
@@ -781,7 +998,7 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
     };
 
     const steer = ['vanilla_void','mariah_magnet','wamuu_sandstorm','kars_ultimate','stroheim_uv','ndoul_geb','enyaba_fog','esidisi_flame','alessi_sethan','jgeil_mirror','hol_horse_bullet'].includes(activeEgg);
-    const feather = new Path2D('M-30 0Q-16 -17 26 -3L13 -1L21 3L11 3L14 8Q-8 12 -30 0Z');
+
     const draw = (time: number) => {
       raf = 0;
       if (!W || !H || document.hidden) return;
@@ -834,149 +1051,6 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
         }
         ctx.lineWidth = 6; ctx.shadowBlur = 0; ctx.strokeStyle = '#0898bd99'; ctx.stroke();
         ctx.lineWidth = 2; ctx.strokeStyle = '#e4feff'; ctx.stroke();
-      }
-
-      // 4. WAMUU — DIVINE SANDSTORM TWIN FLUID CYCLONES!
-      else if (activeEgg === 'wamuu_sandstorm') {
-        const centers = [
-          [cx - W * (.2 - pulse*.19), cy, 1],
-          [cx + W * (.2 - pulse*.19), cy, -1],
-        ];
-        for (const [vx, vy, dir] of centers) {
-          for (let ring = 0; ring < 24; ring++) {
-            const r = (35 + ring * 11) * scale;
-            const sa = t * 6.5 * dir + ring * 0.45;
-            ctx.strokeStyle = ring % 2 === 0 ? 'rgba(56, 232, 255, 0.65)' : 'rgba(255, 210, 63, 0.55)';
-            ctx.lineWidth = 3 + (ring % 3);
-            ctx.beginPath();
-            ctx.ellipse(vx, vy + (ring-12)*5*scale, r, r*.80, dir*.45, sa, sa + 1.45);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // 5. KARS — ULTIMATE PRISM SUNBEAMS + LIGHT BLADE + DRIFTING WHITE FEATHERS!
-      else if (activeEgg === 'kars_ultimate') {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(t * 0.35);
-        const colors = ['#FF1F7A', '#FFD23F', '#00F59B', '#38E8FF', '#A855F7'];
-        for (let i = 0; i < 15; i++) {
-          ctx.fillStyle = colors[i % colors.length];
-          ctx.globalAlpha = 0.14;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          const a0 = (i / 15) * Math.PI * 2;
-          ctx.arc(0, 0, Math.max(W, H), a0, a0 + 0.14);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-        ctx.globalAlpha = 1;
-
-        // Luminous drifting white Ultimate Wings feathers
-        for (const f of feathers) {
-          f.x += frames * (f.vx + Math.sin(t * 2 + f.rot) * .9);
-          f.y += frames * f.vy;
-          f.rot += frames * .025;
-          if (f.y > H + 30) {
-            f.y = -30;
-            f.x = Math.random() * W;
-          }
-          ctx.save();
-          ctx.translate(f.x, f.y);
-          ctx.rotate(f.rot);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#FFD23F';
-          ctx.lineWidth = 1.5;
-          ctx.shadowColor = '#FFFFFF';
-          ctx.scale(f.size/30,f.size/30);
-          ctx.fill(feather);
-          ctx.stroke(feather);
-          ctx.beginPath(); ctx.moveTo(-32,1);ctx.lineTo(9,-2);ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-
-      // 7. ESIDISI — 500°C BOILING BLOOD -> WATERFALL TEARS!
-      else if (activeEgg === 'esidisi_flame') {
-        if (t < 1.6) {
-          ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
-          ctx.fillRect(0, 0, W, H);
-          for (let i = 0; i < 24; i++) {
-            const bx = (i * 97 + t * 60 + cx) % W;
-            const by = H - ((t * 220 + i * 73) % (H + 80));
-            ctx.fillStyle = 'rgba(255, 90, 50, 0.72)';
-            ctx.beginPath();
-            ctx.arc(bx, by, 10 + (i % 4) * 5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (t < 4.3) {
-          // Twin Comic Crybaby Waterfalls!
-          ctx.fillStyle = 'rgba(56, 232, 255, 0.72)';
-          for (const wx of [cx - W * .26, cx + W * .26]) {
-            ctx.fillRect(wx - 28, 0, 56, H);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.lineWidth = 4;
-            for (let k = 0; k < 8; k++) {
-              const ly = (t * 620 + k * 120) % H;
-              ctx.beginPath();
-              ctx.moveTo(wx - 14 + (k % 3) * 14, ly);
-              ctx.lineTo(wx - 14 + (k % 3) * 14, ly + 48);
-              ctx.stroke();
-            }
-          }
-        }
-      }
-
-      // 8. STROHEIM — UV SWEEP LASER + TACTICAL HUD + SHELL CASING RAIN!
-      else if (activeEgg === 'stroheim_uv') {
-        const beamY = touched ? cy : ((Math.sin(t * 2.4) + 1) * 0.5) * H;
-        const lg = ctx.createLinearGradient(0, beamY - 90, 0, beamY + 90);
-        lg.addColorStop(0, 'rgba(37, 99, 235, 0)');
-        lg.addColorStop(0.5, 'rgba(56, 232, 255, 0.65)');
-        lg.addColorStop(1, 'rgba(37, 99, 235, 0)');
-        ctx.fillStyle = lg;
-        ctx.fillRect(0, beamY - 90, W, 180);
-
-        // Tactical Reticle HUD
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(t * 0.8);
-        ctx.strokeStyle = '#38E8FF';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        const radius = (148-77*pulse)*scale;
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        for (let i=0; i<48; i++) {
-          const angle=i*Math.PI/24;
-          const len=i%12===0 ? 40 : i%3===0 ? 13 : 6;
-          ctx.moveTo(Math.cos(angle)*radius,Math.sin(angle)*radius);
-          ctx.lineTo(Math.cos(angle)*(radius-len),Math.sin(angle)*(radius-len));
-        }
-        ctx.stroke();
-        ctx.restore();
-
-        // Falling Golden Brass Machine-Gun Shells
-        for (const sh of shells) {
-          sh.y += frames * sh.vy;
-          sh.x += frames * sh.vx;
-          sh.rot += frames * .14;
-          if (sh.y > H + 20) {
-            sh.y = -20;
-            sh.x = Math.random() * W;
-          }
-          ctx.save();
-          ctx.translate(sh.x, sh.y);
-          ctx.rotate(sh.rot);
-          ctx.fillStyle = '#FFD23F';
-          ctx.strokeStyle = '#000';
-          ctx.lineWidth = 1.5;
-          ctx.fillRect(-8, -3, 16, 6);
-          ctx.strokeRect(-8, -3, 16, 6);
-          ctx.restore();
-        }
       }
 
 
@@ -1049,22 +1123,26 @@ function EffectScene({activeEgg, onPlayVoice, onClose, onReplay}: SceneProps) {
   };
 
   const title = activeEgg==='esidisi_flame'
-    ? {boil:'怪焰王大车轮！！',cry:'呜哇哇哇气死我了！！',calm:'呼……冷静下来了！'}[esidisiPhase]
+    ? {boil:'沸血扑向你！',cry:'呜哇哇哇气死我了！！',calm:'呼……冷静下来了！'}[esidisiPhase]
     : voidSwallowed ? '你被吞进暗黑空间！' : label?.title;
   const commentary = activeEgg === 'speedwagon_commentary';
   return (
-    <dialog ref={dialogRef} data-egg={activeEgg} data-audience={attack ? '' : undefined}
+    <dialog ref={dialogRef} data-egg={activeEgg} data-phase={activeEgg==='esidisi_flame'?esidisiPhase:undefined} data-audience={attack ? '' : undefined}
       className={`legacy-egg ${label ? 'legacy-egg--field' : 'legacy-egg--card'}`}
       aria-label={label?.name ?? '角色彩蛋'}
       onCancel={event => { event.preventDefault(); handleClose(); }}
       style={{'--egg-accent':attack?.[0] ?? label?.ink ?? '#ffd23f','--egg-paint':attack?.[1]} as React.CSSProperties}>
       {(label || attack) && <canvas aria-hidden ref={canvasRef} />}
-      {attack && <div className="egg-sfx" key={`${gameStage}-${press}`} aria-hidden>{attack[2]}</div>}
+      {attack && <div className="egg-sfx" key={`${gameStage}-${press}`} aria-hidden>
+        {activeEgg==='esidisi_flame'?{boil:attack[2],cry:'エーン',calm:'スッ'}[esidisiPhase]:attack[2]}
+      </div>}
       {label && (
         <div className="egg-sign" aria-live="polite">
           <span>{label.name}</span>
           <strong key={title}>{title}</strong>
-          <p>{label.action}</p>
+          <p>{activeEgg==='esidisi_flame' && esidisiPhase!=='boil'
+            ? esidisiPhase==='cry' ? '泪水正冲刷你的视野！' : '重播，再见识一次沸血'
+            : label.action}</p>
         </div>
       )}
       {!label && <section className="egg-content">

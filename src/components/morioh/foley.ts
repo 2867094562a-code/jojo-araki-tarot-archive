@@ -42,6 +42,18 @@ export function playFoley(ctx:AudioContext | null,id:string,count:number,quick:b
     case 'bruford':rush(.32,.91);click(1.12);hit(1.15,.74,3900,760,.72,true);break
     case 'tarkus':click(.25);punch(count%2?.74:1.07);click(count%2?.8:1.19);break
     case 'erina':hit(1.08,.25,690,230,.12);glint(1.15);rush(1.44,.84);break
+    case 'joseph_p2':
+      rush(.11,.62);click(.46);rush(.47,.49);punch(.88);click(1.16);glint(1.24);break
+    case 'lisalisa':
+      for(const at of [.02,.43,.75])hit(at,.55,2600,180,.42,true,.18)
+      click(1.13);glint(1.16);glint(1.33,.07);break
+    case 'santana':
+      hit(.03,1.19,count%2?290:48,count%2?40:230,.21)
+      for(const at of [.39,.57,.71,.83])hit(at,.18,930,182,.39,true)
+      punch(.98);hit(1.02,.79,2350,212,.33,true);break
+    case 'suzi_q':
+      hit(.17,.55,3200,910,.31,true,.19);hit(.54,.27,1300,4200,.34,true,.09)
+      punch(1.02,.34);click(1.04);glint(1.15,.06);break
     case 'holly':rush(.39);glint(1.04);rush(1.84);break
     case 'empress':hit(.21,.45,290,48,.36);hit(1.01,.57,324,88,.21);break
     case 'josuke_p4':
