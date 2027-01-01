@@ -5,7 +5,7 @@ type Profile = {
   id:string; name:string; jp:string; en:string; camp:Camp; label:string
   stand:[string,string,string,string?]; color:[string,string,string]
   stats:string; ability:string; bio:string; scenes:string[]
-  cue:string; hint:string; sound:string; line:[string,string]
+  cue:string; hint:string; sound:string; line:[string,string]; speaker?:string
 }
 // Stand parameters read clockwise from destructive power. Variant forms are named explicitly.
 // Reference: https://jojowiki.com/Stand_Eyecatches
@@ -70,6 +70,13 @@ const cast:Profile[] = [
     stats:'ABDBBA',ability:'能把接触的物体变成炸弹。穿心攻击会追踪热源，败者食尘则能让一段时间反复上演。',
     bio:'吉良把领带打理得一丝不苟，午休总去熟悉的面包店。两只相似的纸袋让他苦心经营的日常出现了裂缝。',scenes:['三明治袋和重清的午餐互换','在杜王町的清晨发动败者食尘'],
     cue:'杀手皇后 · 引爆',hint:'点一下设下炸弹，倒计时结束前再点可以提前引爆。',sound:'カチッ',line:['我的名字叫吉良吉影。','わたしの名は吉良吉影。']},
+  {id:'bug_eaten',name:'虫蛀',jp:'虫喰い',en:'BUG-EATEN',camp:'villain',label:'缺耳的田鼠',
+    stand:['捕鼠器','ラット','RATT','ratt'],color:['#295138','#7d372d','#cfe469'],
+    stats:'BCDBEC',ability:'三脚炮台发射带毒的针。即使让替身接住，毒液仍会熔化本体的血肉。虫蛀还会借岩壁反弹毒针，从死角击中目标。',
+    bio:'仗助解决了农舍里的老鼠，承太郎却说还有一只。回放河边的录像时，他们发现镜头里的老鼠耳朵缺了一角。承太郎给它取名「虫蛀」。',
+    scenes:['挪动捕鼠夹，引仗助弯腰查看','算准承太郎闪避的方向，借岩石反弹毒针'],
+    cue:'捕鼠器 · 毒针狙击',hint:'炮口会对准你。再点屏幕，让毒针从侧面反弹到你点的位置。',sound:'バシュッ',
+    speaker:'空条承太郎',line:['接下来就叫这家伙『虫蛀』好了。','今からこいつを「虫喰い」と呼ぼう。']},
 ]
 
 export const MORIOH:CharacterEntry[] = cast.map((p,i)=>{
@@ -81,7 +88,7 @@ export const MORIOH:CharacterEntry[] = cast.map((p,i)=>{
    id:p.id, svgId:p.id, name:p.name, jpName:p.jp,enName:p.en,part:4,partTitle:'不灭钻石',camp:p.camp,campLabel:p.label,
    tarotNumeral:'DIU · '+String(i+1).padStart(2,'0'),tarotName:enName,roleBadge:p.label,
    accentColor:p.color[0],secondaryColor:p.color[1],cardTint:p.color[2],paletteShiftFilter:'hue-rotate(56deg) saturate(1.13)',katakana:p.sound,
-   bio:p.bio,famousScenes:p.scenes,quote,quoteJp,quotes:[{zh:quote,jp:quoteJp,voiceSrc}],animeStills:STILLS34[p.id]??[],
+   bio:p.bio,famousScenes:p.scenes,quote,quoteJp,quotes:[{zh:quote,jp:quoteJp,voiceSrc,speaker:p.speaker}],animeStills:STILLS34[p.id]??[],
    stand:{name,jpName,enName,standSvgId,tarotOrGod:p.label,abilitySummary:p.ability,stats:{power,speed,range,stamina,precision,potential}},
    easterEgg:{type:'signature',buttonLabel:p.cue,hint:p.hint}
  }

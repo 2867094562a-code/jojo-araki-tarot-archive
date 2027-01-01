@@ -45,6 +45,7 @@ export interface AnimeStill {
 }
 
 export interface CharacterQuote {
+  speaker?: string;
   zh: string;
   jp: string;
   voiceSrc?: string;

@@ -180,13 +180,13 @@ export default function App() {
   );
 
   const filteredCharacters = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase().replace(/[·\s]+/g,'');
+    const q = searchQuery.trim().toLowerCase().replace(/[·\s-]+/g,'');
     return CHARACTERS.filter((c) => {
       if (partFilter !== 'all' && c.part !== partFilter) return false;
       if (campFilter !== 'all' && c.camp !== campFilter) return false;
       if (q) {
-        const hay = `${c.name} ${c.enName} ${c.jpName} ${c.tarotName} ${c.stand?.name ?? ''} ${c.stand?.enName ?? ''}`.toLowerCase();
-        if (!hay.replace(/[·\s]+/g,'').includes(q)) return false;
+        const hay = `${c.name} ${c.enName} ${c.jpName} ${c.tarotName} ${c.stand?.name ?? ''} ${c.stand?.jpName ?? ''} ${c.stand?.enName ?? ''}`.toLowerCase();
+        if (!hay.replace(/[·\s-]+/g,'').includes(q)) return false;
       }
       return true;
     });

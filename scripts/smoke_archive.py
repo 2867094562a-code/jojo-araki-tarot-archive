@@ -14,11 +14,11 @@ with sync_playwright() as driver:
     page.wait_for_load_state('networkidle')
     page.wait_for_selector('[data-hero]')
     ids = page.locator('[data-hero]').evaluate_all('cards=>cards.map(c=>c.dataset.hero)')
-    assert len(set(ids)) == len(ids) == 50
+    assert len(set(ids)) == len(ids) == 51
     page.evaluate('''async ()=>{await Promise.all(Array.from(document.images,i=>{
       i.loading="eager";return i.decode()
     }))}''')
-    for part,count in enumerate([50,8,9,21,12]):
+    for part,count in enumerate([51,8,9,21,13]):
         page.locator('.press-filters nav button').nth(part).click()
         assert page.locator('[data-hero]').count() == count
         if part == 3:
@@ -38,7 +38,7 @@ with sync_playwright() as driver:
     for i,hero in enumerate(ids):
         open_card(hero)
         assert page.locator('.archive-stage').bounding_box()['width']>230
-        stand = {'jotaro':'star_platinum','jotaro_p4':'star_platinum_p4','rohan':'heavens_door','tonio':'pearl_jam','akira':'red_hot_chili_pepper'}.get(hero)
+        stand = {'jotaro':'star_platinum','jotaro_p4':'star_platinum_p4','rohan':'heavens_door','tonio':'pearl_jam','akira':'red_hot_chili_pepper','bug_eaten':'ratt'}.get(hero)
         if stand or hero in stardust:
             panel = page.locator('[data-stage] .pose-support')
             panel.evaluate('img=>img.decode()')
@@ -55,13 +55,16 @@ with sync_playwright() as driver:
             page.wait_for_selector('[data-power="'+hero+'"]', state='attached')
             show = page.locator('[data-show="'+hero+'"][open][data-frozen]')
             show.wait_for(state='visible')
-            if hero in ('koichi','kira_p4','tamami','santana','suzi_q','joseph_p2','tonio','akira'):
+            if hero in ('koichi','kira_p4','tamami','santana','suzi_q','joseph_p2','tonio','akira','bug_eaten'):
                 show.locator('.morioh-action').click()
                 show.wait_for(state='visible')
                 if hero=='koichi':
                     page.wait_for_selector('.pose-user[src*="koichi-"]', state='attached')
                 elif hero=='kira_p4':
                     assert page.locator('[data-quick]').count()
+                elif hero=='bug_eaten':
+                    assert '反弹' in show.locator('.morioh-hint').inner_text()
+                    assert page.get_by_text('空条承太郎（1 / 1）', exact=True).count() == 1
                 elif hero in ('tonio','akira'):
                     hint = '再来一盘意面' if hero=='tonio' else '点哪里'
                     assert hint in show.locator('.morioh-hint').inner_text()
@@ -105,4 +108,4 @@ with sync_playwright() as driver:
     page.wait_for_timeout(450)
     browser.close()
     assert not problems, problems
-    print('50 abilities, mobile, routing, gallery and cleanup OK')
+    print('51 abilities, mobile, routing, gallery and cleanup OK')

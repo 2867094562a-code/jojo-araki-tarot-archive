@@ -62,6 +62,13 @@ export function playFoley(ctx:AudioContext | null,id:string,count:number,quick:b
       rush(.99,.71);punch(1.51);glint(1.54);break
     case 'okuyasu':
       hit(.12,.79,2430,80,.92,true);hit(.22,1.04,151,29,.31);rush(.75,.73);punch(1.27);break
+    case 'bug_eaten':
+      click(.26);hit(.57,.29,580,2100,.09,true);click(.86)
+      punch(1.08,.45);hit(1.08,.43,6240,800,.41,true)
+      if(count>1)hit(1.35,.21,3600,1150,.32,true)
+      punch(1.64,.47);hit(1.64,.75,2350,122,.38,true)
+      for(let i=0;i<6;i++)hit(1.76+i*.18,.16,105+i*26,391,.095)
+      break
     case 'tonio':
       rush(.06,.52);hit(.56,.18,781,402,.24);glint(.59,.12)
       hit(.93,.42,534,108,.32,true);hit(1.18,.17,218,772,.13)

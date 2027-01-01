@@ -32,6 +32,10 @@ export const STILLS34: Record<string, {src:string;caption:string;episode:string}
     {"src": "./stills/akira_hd1.webp", "caption": "杜王港，音石明抱着白色电吉他仰头一笑", "episode": "S04 E12 · 05:31"},
     {"src": "./stills/akira_hd2.webp", "caption": "音石明身前，辛红辣椒裹着金色电光出击", "episode": "S04 E12 · 07:01"},
   ],
+  bug_eaten: [
+    {"src": "./stills/bug_eaten_hd1.webp", "caption": "仗助击中岩石，虫蛀转头望向他", "episode": "S04 E16 · 21:21"},
+    {"src": "./stills/bug_eaten_hd2.webp", "caption": "虫蛀伏在岩石后，捕鼠器架起炮管", "episode": "S04 E16 · 20:52"},
+  ],
   rohan: [
     {"src": "./stills/rohan_hd1.webp", "caption": "漫画家露伴在门口露出笑意", "episode": "S04 E14 · 04:16"},
     {"src": "./stills/rohan_hd2.webp", "caption": "露伴俯下身，一把捂住康一的嘴", "episode": "S04 E14 · 14:23"},

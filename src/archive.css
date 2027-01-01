@@ -76,6 +76,8 @@ button:focus-visible{outline:3px solid #199be7;outline-offset:4px}
 .folio:hover .folio-face{transform:scale(1.055)}
 .folio:hover .folio-support{transform:translateX(0);opacity:1}
 .folio:hover .folio-support~.folio-face{transform:translateX(-21%) scale(.87)}
+.folio[data-hero=bug_eaten] .folio-support{right:0;width:71%;bottom:18%}
+.folio[data-hero=bug_eaten]:hover .folio-face{transform:translateX(-19%) scale(.68)}
 .folio:hover .folio-sheen{opacity:.56}
 }
 @media(max-width:1070px){

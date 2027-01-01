@@ -175,8 +175,10 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
     if (egg === 'signature' || egg === 'hamon_ripple') {
       const now = performance.now();
       const quick = character.id === 'kira_p4' && show && cue.count > 0 && !cue.quick && now - cue.start < 1650;
-      const origin=quick ? cue.origin : x===undefined||y===undefined?undefined:{u:x/window.innerWidth,v:y/window.innerHeight};
-      setCue({ count: character.id==='empress' && cue.count===6?1:cue.count + 1, start: now, quick, origin });
+      const firstShot = character.id === 'bug_eaten' && !show;
+      const tap = x === undefined || y === undefined ? undefined : {u:x/window.innerWidth,v:y/window.innerHeight};
+      const origin = firstShot ? undefined : quick ? cue.origin : tap;
+      setCue({ count: firstShot || (character.id==='empress' && cue.count===6) ? 1 : cue.count + 1, start: now, quick, origin });
       if (voiceSrc) onPlayVoice(voiceSrc);
       if (character.id === 'koichi') setStageMode('user');
       setShow(true);
@@ -539,7 +541,7 @@ export const CharacterDetailModal: React.FC<CharacterDetailModalProps> = ({
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="text-[11px] font-black tracking-widest text-[#5E0A35]">
-                      原剧对应台词（{quoteIdx + 1} / {character.quotes.length}）
+                      {activeQuote.speaker ?? '原剧对应台词'}（{quoteIdx + 1} / {character.quotes.length}）
                     </span>
                     {character.quotes.length > 1 && (
                       <div className="flex items-center gap-1">

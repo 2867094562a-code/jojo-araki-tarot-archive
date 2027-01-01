@@ -31,3 +31,11 @@
   .detail-nav>div:last-child button:nth-child(2){flex:1}
   [data-cast] .archive-stage{min-height:clamp(246px, 36dvh, 370px)}
 }
+
+/* The tail and raised barrel both need the full width of the frame. */
+[data-cast=bug_eaten] [data-stage=duo] .pose-user{width:58%;height:81%;left:0;top:18%}
+[data-cast=bug_eaten] [data-stage=duo] .pose-support{width:65%;height:86%;left:35%;top:0}
+@container (aspect-ratio < 1/1) {
+  [data-cast=bug_eaten] [data-stage=duo] .pose-user{width:62%;top:10%}
+  [data-cast=bug_eaten] [data-stage=duo] .pose-support{width:72%;left:28%;top:-6%}
+}

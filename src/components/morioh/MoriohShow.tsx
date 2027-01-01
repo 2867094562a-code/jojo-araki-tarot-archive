@@ -33,6 +33,7 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
     tamami:cue.count%2?'再点一次，挣脱心锁':'再次上锁',
     koichi:cue.count%2?'切回原来发型':'再次觉醒',
     tonio:cue.count%2?'换一份焦糖布丁':'再来一盘意面',akira:'点哪里，电流就追到哪里',
+    bug_eaten:'点一下，让毒针反弹到这里',
     shigechi:'再搜一轮零钱',rohan:'翻到下一页',
     kira_p4:cue.quick?'重新安放炸弹':'点击提前引爆',
   }
@@ -46,7 +47,8 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
     let silence=()=>{}
     const support=getSvgUrl(c.stand?.standSvgId)
     const food=id==='tonio'?getSvgUrl('tonio_pasta'):undefined
-    const duration=id==='tonio'?3.85:id==='akira'?3.5:id==='suzi_q'?4.6:id==='joseph_p2'?3.6:id==='kira_p4'?(cue.quick?1.6:3.25):2.85
+    const barrel=id==='bug_eaten'?getSvgUrl('ratt_front'):undefined
+    const duration=id==='bug_eaten'?3.8:id==='tonio'?3.85:id==='akira'?3.5:id==='suzi_q'?4.6:id==='joseph_p2'?3.6:id==='kira_p4'?(cue.quick?1.6:3.25):2.85
     const memory=cue.count%2?'你翻开了岸边露伴的档案':'你第'+cue.count+'次打开了天堂之门'
     const f:Frame={ctx,id,t:0,duration,quick:cue.quick,count:cue.count,memory,
       origin: cue.origin,pass:'back',left:0,top:0,right:1000,bottom:1000}
@@ -57,8 +59,9 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
       }
     }
     window.addEventListener('keydown',dismiss,true)
-    Promise.all([image(portrait),support?image(support):undefined,food?image(food):undefined]).then(([user,stand,dish])=>{
+    Promise.all([image(portrait),support?image(support):undefined,food?image(food):undefined,barrel?image(barrel):undefined]).then(([user,stand,dish,front])=>{
       if(stop)return
+      f.barrel=front
       f.food=dish
       f.spirit=stand
       const print=plate(id,user,stand)
@@ -94,7 +97,7 @@ export function MoriohShow({c,cue,portrait,onFinish,onReplay}:Props) {
           detonated=true
         }
         dirty=false;frozen=hold
-        f.t=reduced?(id==='tonio'?1.69:id==='akira'?1.58:id==='kira_p4'?(cue.quick ? .26 : detonated ? 1.91 : 1.14):id==='josuke_p4'?.77:c.part===2?1.66:1.22):t
+        f.t=reduced?(id==='bug_eaten'?2.34:id==='tonio'?1.69:id==='akira'?1.58:id==='kira_p4'?(cue.quick ? .26 : detonated ? 1.91 : 1.14):id==='josuke_p4'?.77:c.part===2?1.66:1.22):t
         if(el.dataset.frozen!==String(hold)) el.dataset.frozen=String(hold)
         const fade=Math.min(1,(duration-t)/.27,(t+.02)/.09)
         el.style.opacity=String(reduced?1:fade)
